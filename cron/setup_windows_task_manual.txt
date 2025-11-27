@@ -1,0 +1,58 @@
+========================================
+MANUAL SETUP: Windows Task Scheduler
+========================================
+
+To set up automatic backups on Windows:
+
+1. Open "Task Scheduler" (search in Windows Start menu)
+
+2. Click "Create Basic Task" (right side)
+
+3. Name: "application-backup Backup"
+   Description: "Automatic backup scheduler for application-backup"
+   Click Next
+
+4. Trigger: "Daily" (or "When the computer starts")
+   Click Next
+
+5. Start date: Today
+   Recur every: 1 days
+   Click Next
+
+6. Action: "Start a program"
+   Click Next
+
+7. Program/script: C:\xampp\php\php.exe
+   (Adjust path if your XAMPP is in a different location)
+
+8. Add arguments: C:\xampp\htdocs\application-backup\api\controller\run_scheduled_backups.php
+   (Adjust path to match your installation)
+
+9. Start in: C:\xampp\htdocs\application-backup
+   (Adjust path to match your installation)
+
+10. Click Next, then Finish
+
+11. Right-click the task and select "Properties"
+
+12. Go to "Triggers" tab
+    - Edit the trigger
+    - Check "Repeat task every:"
+    - Set to "1 hour(s)"
+    - Set "for a duration of:" to "Indefinitely"
+    - Click OK
+
+13. Go to "General" tab
+    - Check "Run whether user is logged on or not"
+    - Check "Run with highest privileges"
+    - Click OK
+
+14. Go to "Settings" tab
+    - Check "Allow task to be run on demand"
+    - Check "Run task as soon as possible after a scheduled start is missed"
+    - Click OK
+
+Done! The task will now run every hour and check for scheduled backups.
+
+To test: Right-click the task and select "Run"
+

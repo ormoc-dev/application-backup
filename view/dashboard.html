@@ -1,0 +1,3351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBO System Admin - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #FFFFFF;
+            color: #333333;
+        }
+
+        .header {
+            background: #008bfdd0;
+            color: #FFFFFF;
+            padding: 10px 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info span {
+            font-size: 15px;
+            font-weight: 300;
+        }
+
+        #globalSearch::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        #globalSearchResults {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        #globalSearchResults div[onclick] {
+            transition: background 0.2s;
+        }
+
+        #globalSearchResults div[onclick]:hover {
+            background: #F5F5F5;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+            font-size: 14px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .main-layout {
+            display: flex;
+            min-height: calc(100vh - 80px);
+            margin-top: 50px;
+        }
+
+        .left-sidebar {
+            width: 70px;
+            background: #FFFFFF;
+            border-right: 1px solid #E0E0E0;
+            padding: 20px 0;
+            position: sticky;
+            top: 50px;
+            height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-icon {
+            width: 50px;
+            height: 50px;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #666666;
+            font-size: 24px;
+            position: relative;
+        }
+
+        .nav-icon:hover {
+            background: #F5F5F5;
+            color: #078cf9;
+        }
+
+        .nav-icon.active {
+            background: #078cf9;
+            color: #FFFFFF;
+        }
+
+        .nav-icon .tooltip {
+            position: absolute;
+            left: 60px;
+            background: #333333;
+            color: #FFFFFF;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 1000;
+        }
+
+        .nav-icon:hover .tooltip {
+            opacity: 1;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-x: auto;
+            min-width: 0;
+            margin-right: 300px;
+        }
+
+        .content-view {
+            display: block;
+        }
+
+        .content-view h2 {
+            margin-bottom: 24px;
+            color: #333333;
+            font-size: 24px;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .search-container {
+            background: #FFFFFF;
+            padding: 20px;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-label {
+            font-size: 14px;
+            color: #666666;
+            font-weight: 500;
+            white-space: nowrap;
+            min-width: 60px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 300;
+            transition: all 0.2s;
+            background: #FFFFFF;
+            color: #333333;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #078cf9;
+            box-shadow: 0 0 0 3px rgba(7, 140, 249, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: #999999;
+            font-weight: 300;
+        }
+
+        .record-count {
+            font-size: 13px;
+            color: #666666;
+            font-weight: 400;
+            white-space: nowrap;
+            padding: 8px 12px;
+            background: #F5F5F5;
+            border-radius: 4px;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .export-btn {
+            padding: 8px 16px;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+            background: #FFFFFF;
+            color: #333333;
+            font-size: 12px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .export-btn:hover {
+            background: #F5F5F5;
+            border-color: #078cf9;
+            color: #078cf9;
+        }
+
+        .export-btn:active {
+            transform: scale(0.98);
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #F5F5F5;
+            border-left: 1px solid #E0E0E0;
+            padding: 32px 24px;
+            position: fixed;
+            top: 50px;
+            right: 0;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        /* Webkit scrollbar styling for sidebar - completely hidden */
+        .sidebar::-webkit-scrollbar {
+            width: 0;
+            display: none;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            display: none;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            display: none;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            display: none;
+        }
+
+        /* Firefox scrollbar styling - completely hidden */
+        .sidebar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .sidebar-section {
+            margin-bottom: 32px;
+        }
+
+        .sidebar-section h3 {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333333;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        .sidebar-card {
+            background: #FFFFFF;
+            padding: 20px;
+            border-radius: 4px;
+            border: 1px solid #E0E0E0;
+            margin-bottom: 16px;
+        }
+
+        .sidebar-card h4 {
+            font-size: 12px;
+            font-weight: 500;
+            color: #999999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-card .value {
+            font-size: 24px;
+            font-weight: 300;
+            color: #333333;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-card .label {
+            font-size: 12px;
+            color: #999999;
+            font-weight: 300;
+        }
+
+        .sidebar-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: #078cf9;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 400;
+            transition: background 0.2s, box-shadow 0.2s;
+            text-align: center;
+        }
+
+        .sidebar-btn:hover {
+            background: #078cf9;
+            box-shadow: 0 2px 8px rgba(135, 206, 235, 0.3);
+        }
+
+        .sidebar-btn.secondary {
+            background: #FFFFFF;
+            color: #333333;
+            border: 1px solid #E0E0E0;
+        }
+
+        .sidebar-btn.secondary:hover {
+            background: #F5F5F5;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .message {
+            padding: 16px 20px;
+            border-radius: 4px;
+            margin-bottom: 32px;
+            display: none;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message-success {
+            background: #E8F5E9;
+            color: #2E7D32;
+            border-left: 3px solid #4CAF50;
+        }
+
+        .message-error {
+            background: #FFEBEE;
+            color: #C62828;
+            border-left: 3px solid #EF5350;
+        }
+
+        .stats-grid {
+            display: none;
+            /* Moved to sidebar */
+        }
+
+        .stat-card {
+            background: #FFFFFF;
+            padding: 32px;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+        }
+
+        .stat-card h3 {
+            color: #666666;
+            font-size: 13px;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 400;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: 300;
+            color: #87CEEB;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .stat-card .subtitle {
+            color: #999999;
+            font-size: 13px;
+            font-weight: 300;
+        }
+
+        .actions-section {
+            background: #FFFFFF;
+            padding: 32px;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+            margin-bottom: 40px;
+        }
+
+        .actions-section h2 {
+            margin-bottom: 24px;
+            color: #333333;
+            font-size: 20px;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #078cf9;
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            background: #008cfe;
+            box-shadow: 0 2px 8px rgba(135, 206, 235, 0.3);
+        }
+
+        .btn-primary:active {
+            background: #5AA5C4;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: #FFFFFF;
+        }
+
+        .btn-success:hover {
+            background: #45A049;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-secondary {
+            background: #9E9E9E;
+            color: #FFFFFF;
+        }
+
+        .btn-secondary:hover {
+            background: #757575;
+            box-shadow: 0 2px 8px rgba(158, 158, 158, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .tables-section {
+            background: #FFFFFF;
+            padding: 32px;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+        }
+
+        .tables-section h2 {
+            margin-bottom: 24px;
+            color: #333333;
+            font-size: 20px;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 1px;
+            text-align: left;
+            border-bottom: 1px solid #E0E0E0;
+            font-size: 14px;
+            font-weight: 300;
+        }
+
+        th {
+            background: #F5F5F5;
+            font-weight: 500;
+            color: #333333;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 12px;
+        }
+
+        tr:hover {
+            background: #F9F9F9;
+        }
+
+        td {
+            color: #666666;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-synced {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .status-not-synced {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #87CEEB;
+            font-size: 14px;
+            font-weight: 300;
+        }
+
+        .schedule-active {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .schedule-inactive {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin: 0 4px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333333;
+            font-weight: 400;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 300;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            color: #333333;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #87CEEB;
+            box-shadow: 0 0 0 2px rgba(135, 206, 235, 0.1);
+        }
+
+        mark {
+            background: #FFEB3B;
+            color: #333333;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+
+        /* Responsive design */
+        @media(max-width: 1024px) {
+            .left-sidebar {
+                width: 60px;
+            }
+
+            .main-content {
+                padding: 24px;
+            }
+
+            .sidebar {
+                width: 280px;
+            }
+        }
+
+        @media(max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+            }
+
+            .left-sidebar {
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                justify-content: space-around;
+                padding: 10px;
+                border-right: none;
+                border-bottom: 1px solid #E0E0E0;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-left: none;
+                border-top: 1px solid #E0E0E0;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 24px;
+            }
+
+            .sidebar-section {
+                flex: 1;
+                min-width: 250px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>OBO System Admin - Backup Dashboard</h1>
+            <div class="user-info">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <div style="position: relative;">
+                        <input type="text" id="globalSearch" placeholder="Search all tables..." 
+                            style="padding: 8px 40px 8px 16px; border: 1px solid rgba(255,255,255,0.3); border-radius: 4px; 
+                                   background: rgba(255,255,255,0.2); color: #FFFFFF; font-size: 14px; width: 300px;
+                                   outline: none; transition: all 0.2s;" 
+                            onkeyup="performGlobalSearch(this.value)"
+                            onfocus="this.style.background='rgba(255,255,255,0.3)'; this.style.borderColor='rgba(255,255,255,0.5)'"
+                            onblur="this.style.background='rgba(255,255,255,0.2)'; this.style.borderColor='rgba(255,255,255,0.3)'">
+                        <span style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.7); pointer-events: none;">🔍</span>
+                    </div>
+                </div>
+                <span id="username">Loading...</span>
+                <a href="#" class="logout-btn" id="logoutBtn">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <!-- Left Sidebar - Icon Navigation -->
+        <div class="left-sidebar">
+            <div class="nav-icon active" data-view="dashboard" title="Dashboard">
+                📊
+                <span class="tooltip">Dashboard</span>
+            </div>
+            <div class="nav-icon" data-view="inspections" title="Inspections">
+                📋
+                <span class="tooltip">Inspections</span>
+            </div>
+            <div class="nav-icon" data-view="mechanical" title="Mechanical Inspections">
+                ⚙️
+                <span class="tooltip">Mechanical</span>
+            </div>
+            <div class="nav-icon" data-view="architectural" title="Architectural Inspections">
+                🏗️
+                <span class="tooltip">Architectural</span>
+            </div>
+            <div class="nav-icon" data-view="civil" title="Civil Structural Inspections">
+                🏛️
+                <span class="tooltip">Civil Structural</span>
+            </div>
+            <div class="nav-icon" data-view="electrical" title="Electrical Inspections">
+                ⚡
+                <span class="tooltip">Electrical</span>
+            </div>
+            <div class="nav-icon" data-view="sanitary" title="Sanitary Plumbing Inspections">
+                🚿
+                <span class="tooltip">Sanitary Plumbing</span>
+            </div>
+            <div class="nav-icon" data-view="linegrade" title="Line Grade Inspections">
+                📏
+                <span class="tooltip">Line Grade</span>
+            </div>
+            <div class="nav-icon" data-view="permits" title="Inspection Permits">
+                📄
+                <span class="tooltip">Permits</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="message" id="message"></div>
+      <!-- Dashboard View -->
+      <div id="dashboardView" class="content-view">
+        <!-- Global Search Results Section -->
+        <div id="globalSearchResultsSection" class="tables-section" style="margin-bottom: 40px; display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h2 id="globalSearchResultsTitle">Search Results</h2>
+                <button class="btn btn-secondary" onclick="clearGlobalSearch()" style="margin: 0;">Clear Search</button>
+            </div>
+            <div id="globalSearchResultsContent"></div>
+        </div>
+        
+        <div class="tables-section" style="margin-bottom: 40px;">
+            <h2>Backup Statistics Chart</h2>
+            <div
+                style="background: #FFFFFF; padding: 24px; border: 1px solid #E0E0E0; border-radius: 4px; margin-bottom: 32px;">
+                <canvas id="backupChart" style="max-height: 400px;"></canvas>
+            </div>
+        </div>
+            <div class="actions-section">
+                <h2>Automatic Backup Schedules</h2>
+                <div
+                    style="background: #E3F2FD; border-left: 4px solid #078cf9; padding: 12px; margin-bottom: 16px; border-radius: 4px;">
+                    <p style="margin: 0; font-size: 13px; color: #1565C0; line-height: 1.6;">
+                        <strong>🚀 Automatic Backups:</strong>
+                        Once you set up Task Scheduler, backups will run
+                        <strong>automatically</strong>
+                        at scheduled times - no clicking needed!
+                        The "▶ Run" button below is
+                        <strong>only for testing</strong>.
+                        <a href="/application-backup/cron/AUTOMATIC_SETUP_GUIDE.md" target="_blank"
+                            style="color: #078cf9; font-weight: 500; text-decoration: underline;">
+                            Click here for setup guide
+                        </a>
+                    </p>
+                </div>
+                <p style="font-size: 12px; color: #999999; margin-top: 4px; margin-bottom: 24px; font-weight: 300;">
+                    Current Time (Philippines):
+                    <span id="currentTime"></span>
+                    <span id="autoCheckStatus" style="color: #4CAF50; margin-left: 16px;">✓ Browser check active</span>
+                    <span style="color: #EF5350; margin-left: 16px; font-weight: 500;">⚠️ Setup Task Scheduler for 24/7
+                        automatic backups!</span>
+                    <a href="/application-backup/cron/ONE_CLICK_SETUP.bat" download
+                        style="color: #078cf9; margin-left: 16px; text-decoration: none; font-weight: 500;">
+                        ⬇️ Download Setup Script
+                    </a>
+                </p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <div></div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-secondary" id="recalculateSchedulesBtn" style="margin: 0;">Recalculate
+                            Times</button>
+                        <button class="btn btn-primary" id="addScheduleBtn" style="margin: 0;">+ Add Schedule</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="schedulesTable">
+                        <thead>
+                            <tr>
+                                <th>Schedule Name</th>
+                                <th>Type</th>
+                                <th>Frequency</th>
+                                <th>Time</th>
+                                <th>Last Run</th>
+                                <th>Next Run</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedulesTableBody">
+                            <tr>
+                                <td colspan="8" class="loading">Loading schedules...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <div class="tables-section">
+                <h2>Backup Status by Table</h2>
+                <div class="table-container">
+                    <table id="statsTable">
+                        <thead>
+                            <tr>
+                                <th>Table Name</th>
+                                <th>Source Records</th>
+                                <th>Backup Records</th>
+                                <th>Last Synced</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statsTableBody">
+                            <tr>
+                                <td colspan="5" class="loading">Loading statistics...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+            <!-- Table Records Views -->
+            <div id="inspectionsView" class="content-view" style="display: none;">
+                <h2>Inspections Records</h2>
+                <div class="search-container">
+                    <span class="search-label">Search:</span>
+                    <input type="text" class="search-input" id="inspectionsSearch"
+                        placeholder="Search in all columns..." onkeyup="filterTable('inspections', this.value)">
+                    <span class="record-count" id="inspectionsCount">0 records</span>
+                    <div class="export-buttons">
+                        <button class="export-btn" onclick="exportTable('inspections', 'excel')"
+                            title="Export to Excel">📊 Excel</button>
+                        <button class="export-btn" onclick="exportTable('inspections', 'pdf')" title="Export to PDF">📄
+                            PDF</button>
+                        <button class="export-btn" onclick="exportTable('inspections', 'word')"
+                            title="Export to Word">📝 Word</button>
+                        <button class="export-btn" onclick="exportTable('inspections', 'txt')" title="Export to TXT">📋
+                            TXT</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="inspectionsTable">
+                        <thead>
+                            <tr id="inspectionsTableHead"></tr>
+                        </thead>
+                        <tbody id="inspectionsTableBody">
+                            <tr>
+                                <td colspan="100" class="loading">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="mechanicalView" class="content-view" style="display: none;">
+                <h2>Mechanical Inspections Records</h2>
+                <div class="search-container">
+                    <span class="search-label">Search:</span>
+                    <input type="text" class="search-input" id="mechanicalSearch" placeholder="Search in all columns..."
+                        onkeyup="filterTable('mechanical', this.value)">
+                    <span class="record-count" id="mechanicalCount">0 records</span>
+                    <div class="export-buttons">
+                        <button class="export-btn" onclick="exportTable('mechanical', 'excel')"
+                            title="Export to Excel">📊 Excel</button>
+                        <button class="export-btn" onclick="exportTable('mechanical', 'pdf')" title="Export to PDF">📄
+                            PDF</button>
+                        <button class="export-btn" onclick="exportTable('mechanical', 'word')" title="Export to Word">📝
+                            Word</button>
+                        <button class="export-btn" onclick="exportTable('mechanical', 'txt')" title="Export to TXT">📋
+                            TXT</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="mechanicalTable">
+                        <thead>
+                            <tr id="mechanicalTableHead"></tr>
+                        </thead>
+                        <tbody id="mechanicalTableBody">
+                            <tr>
+                                <td colspan="100" class="loading">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="architecturalView" class="content-view" style="display: none;">
+                <h2>Architectural Inspections Records</h2>
+                <div class="search-container">
+                    <span class="search-label">Search:</span>
+                    <input type="text" class="search-input" id="architecturalSearch"
+                        placeholder="Search in all columns..." onkeyup="filterTable('architectural', this.value)">
+                    <span class="record-count" id="architecturalCount">0 records</span>
+                    <div class="export-buttons">
+                        <button class="export-btn" onclick="exportTable('architectural', 'excel')"
+                            title="Export to Excel">📊 Excel</button>
+                        <button class="export-btn" onclick="exportTable('architectural', 'pdf')"
+                            title="Export to PDF">📄 PDF</button>
+                        <button class="export-btn" onclick="exportTable('architectural', 'word')"
+                            title="Export to Word">📝 Word</button>
+                        <button class="export-btn" onclick="exportTable('architectural', 'txt')"
+                            title="Export to TXT">📋 TXT</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="architecturalTable">
+                        <thead>
+                            <tr id="architecturalTableHead"></tr>
+                        </thead>
+                        <tbody id="architecturalTableBody">
+                            <tr>
+                                <td colspan="100" class="loading">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="civilView" class="content-view" style="display: none;">
+                <h2>Civil Structural Inspections Records</h2>
+                <div class="search-container">
+                    <span class="search-label">Search:</span>
+                    <input type="text" class="search-input" id="civilSearch" placeholder="Search in all columns..."
+                        onkeyup="filterTable('civil', this.value)">
+                    <span class="record-count" id="civilCount">0 records</span>
+                    <div class="export-buttons">
+                        <button class="export-btn" onclick="exportTable('civil', 'excel')" title="Export to Excel">📊
+                            Excel</button>
+                        <button class="export-btn" onclick="exportTable('civil', 'pdf')" title="Export to PDF">📄
+                            PDF</button>
+                        <button class="export-btn" onclick="exportTable('civil', 'word')" title="Export to Word">📝
+                            Word</button>
+                        <button class="export-btn" onclick="exportTable('civil', 'txt')" title="Export to TXT">📋
+                            TXT</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="civilTable">
+                        <thead>
+                            <tr id="civilTableHead"></tr>
+                        </thead>
+                        <tbody id="civilTableBody">
+                            <tr>
+                                <td colspan="100" class="loading">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="electricalView" class="content-view" style="display: none;">
+                <h2>Electrical Electronics Inspections Records</h2>
+                <div class="search-container">
+                    <span class="search-label">Search:</span>
+                    <input type="text" class="search-input" id="electricalSearch" placeholder="Search in all columns..."
+                        onkeyup="filterTable('electrical', this.value)">
+                    <span class="record-count" id="electricalCount">0 records</span>
+                    <div class="export-buttons">
+                        <button class="export-btn" onclick="exportTable('electrical', 'excel')"
+                            title="Export to Excel">📊 Excel</button>
+                        <button class="export-btn" onclick="exportTable('electrical', 'pdf')" title="Export to PDF">📄
+                            PDF</button>
+                        <button class="export-btn" onclick="exportTable('electrical', 'word')" title="Export to Word">📝
+                            Word</button>
+                        <button class="export-btn" onclick="exportTable('electrical', 'txt')" title="Export to TXT">📋
+                            TXT</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="electricalTable">
+                        <thead>
+                            <tr id="electricalTableHead"></tr>
+                        </thead>
+                        <tbody id="electricalTableBody">
+                            <tr>
+                                <td colspan="100" class="loading">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="sanitaryView" class="content-view" style="display: none;">
+                <h2>Sanitary Plumbing Inspections Records</h2>
+                <div class="search-container">
+                    <span class="search-label">Search:</span>
+                    <input type="text" class="search-input" id="sanitarySearch" placeholder="Search in all columns..."
+                        onkeyup="filterTable('sanitary', this.value)">
+                    <span class="record-count" id="sanitaryCount">0 records</span>
+                    <div class="export-buttons">
+                        <button class="export-btn" onclick="exportTable('sanitary', 'excel')" title="Export to Excel">📊
+                            Excel</button>
+                        <button class="export-btn" onclick="exportTable('sanitary', 'pdf')" title="Export to PDF">📄
+                            PDF</button>
+                        <button class="export-btn" onclick="exportTable('sanitary', 'word')" title="Export to Word">📝
+                            Word</button>
+                        <button class="export-btn" onclick="exportTable('sanitary', 'txt')" title="Export to TXT">📋
+                            TXT</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="sanitaryTable">
+                        <thead>
+                            <tr id="sanitaryTableHead"></tr>
+                        </thead>
+                        <tbody id="sanitaryTableBody">
+                            <tr>
+                                <td colspan="100" class="loading">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="linegradeView" class="content-view" style="display: none;">
+                <h2>Line Grade Inspections Records</h2>
+                <div class="search-container">
+                    <span class="search-label">Search:</span>
+                    <input type="text" class="search-input" id="linegradeSearch" placeholder="Search in all columns..."
+                        onkeyup="filterTable('linegrade', this.value)">
+                    <span class="record-count" id="linegradeCount">0 records</span>
+                    <div class="export-buttons">
+                        <button class="export-btn" onclick="exportTable('linegrade', 'excel')"
+                            title="Export to Excel">📊 Excel</button>
+                        <button class="export-btn" onclick="exportTable('linegrade', 'pdf')" title="Export to PDF">📄
+                            PDF</button>
+                        <button class="export-btn" onclick="exportTable('linegrade', 'word')" title="Export to Word">📝
+                            Word</button>
+                        <button class="export-btn" onclick="exportTable('linegrade', 'txt')" title="Export to TXT">📋
+                            TXT</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="linegradeTable">
+                        <thead>
+                            <tr id="linegradeTableHead"></tr>
+                        </thead>
+                        <tbody id="linegradeTableBody">
+                            <tr>
+                                <td colspan="100" class="loading">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="permitsView" class="content-view" style="display: none;">
+                <h2>Inspection Permits Records</h2>
+                <div class="search-container">
+                    <span class="search-label">Search:</span>
+                    <input type="text" class="search-input" id="permitsSearch" placeholder="Search in all columns..."
+                        onkeyup="filterTable('permits', this.value)">
+                    <span class="record-count" id="permitsCount">0 records</span>
+                    <div class="export-buttons">
+                        <button class="export-btn" onclick="exportTable('permits', 'excel')" title="Export to Excel">📊
+                            Excel</button>
+                        <button class="export-btn" onclick="exportTable('permits', 'pdf')" title="Export to PDF">📄
+                            PDF</button>
+                        <button class="export-btn" onclick="exportTable('permits', 'word')" title="Export to Word">📝
+                            Word</button>
+                        <button class="export-btn" onclick="exportTable('permits', 'txt')" title="Export to TXT">📋
+                            TXT</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="permitsTable">
+                        <thead>
+                            <tr id="permitsTableHead"></tr>
+                        </thead>
+                        <tbody id="permitsTableBody">
+                            <tr>
+                                <td colspan="100" class="loading">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <h3>Quick Stats</h3>
+                <div class="sidebar-card">
+                    <h4>Total Inspections</h4>
+                    <div class="value" id="totalInspections">-</div>
+                    <div class="label">Backed up from OBO-LGU</div>
+                </div>
+                <div class="sidebar-card">
+                    <h4>Last Backup</h4>
+                    <div class="value" id="lastBackup" style="font-size: 18px;">-</div>
+                    <div class="label">Most recent backup</div>
+                </div>
+                <div class="sidebar-card">
+                    <h4>Sync Status</h4>
+                    <div class="value" id="syncStatus" style="font-size: 18px;">-</div>
+                    <div class="label">Overall status</div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Quick Actions</h3>
+                <button class="sidebar-btn" id="backupAllBtn">Backup All Data</button>
+                <button class="sidebar-btn" id="incrementalBackupBtn" style="background: #4CAF50;">Incremental
+                    Backup</button>
+                <button class="sidebar-btn" id="syncUpdatesBtn" style="background: #FF9800; color: white;">🔄 Sync Updates</button>
+                <button class="sidebar-btn secondary" id="refreshStatsBtn">Refresh Stats</button>
+                <button class="sidebar-btn" id="deleteAllBackupsBtn" style="background: #EF5350; color: white;">Delete
+                    All Backups</button>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>System Info</h3>
+                <div class="sidebar-card">
+                    <h4>Current Time</h4>
+                    <div class="value" id="sidebarCurrentTime" style="font-size: 16px;">-</div>
+                    <div class="label">Philippines (Asia/Manila)</div>
+                </div>
+                <div class="sidebar-card">
+                    <h4>Auto-Check</h4>
+                    <div class="value" style="font-size: 16px; color: #4CAF50;">✓ Active</div>
+                    <div class="label">Running every 30s</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1001; align-items: center; justify-content: center;">
+        <div
+            style="background: #FFFFFF; padding: 32px; border-radius: 4px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+            <h2
+                style="margin-bottom: 24px; font-weight: 400; color: #EF5350; display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 24px;">⚠️</span>
+                Delete All Backups
+            </h2>
+            <div style="margin-bottom: 24px;">
+                <p style="color: #333333; margin-bottom: 16px; line-height: 1.6;">
+                    <strong>WARNING:</strong>
+                    This will permanently delete
+                    <strong>ALL</strong>
+                    backup versions for
+                    <strong>ALL</strong>
+                    tables!
+                </p>
+                <div style="background: #FFF3E0; border-left: 4px solid #EF5350; padding: 12px; margin-bottom: 16px;">
+                    <p style="color: #E65100; margin: 0; font-size: 14px; line-height: 1.6;">
+                        This action will remove:<br>
+                        • All backup records from all tables<br>
+                        • All backup versions<br>
+                        • All backup logs<br><br>
+                        <strong>This action CANNOT be undone!</strong>
+                    </p>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label class="form-label" style="color: #333333;">
+                        Type
+                        <strong>"DELETE_ALL_BACKUPS"</strong>
+                        to confirm:
+                    </label>
+                    <input type="text" id="deleteConfirmText" class="form-input" placeholder="DELETE_ALL_BACKUPS"
+                        autocomplete="off" style="font-family: monospace;">
+                    <small style="color: #666; font-size: 12px; margin-top: 4px; display: block;">
+                        You must type exactly "DELETE_ALL_BACKUPS" to proceed
+                    </small>
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button type="button" class="btn" id="confirmDeleteBtn"
+                    style="flex: 1; background: #EF5350; color: white; border: none; opacity: 0.5; cursor: not-allowed;"
+                    disabled>Delete All Backups</button>
+                <button type="button" class="btn btn-secondary" id="cancelDeleteBtn" style="flex: 1;">Cancel</button>
+            </div>
+            <style>
+                #confirmDeleteBtn:not(:disabled) {
+                    opacity: 1 !important;
+                    cursor: pointer !important;
+                }
+
+                #confirmDeleteBtn:not(:disabled):hover {
+                    background: #E53935 !important;
+                }
+
+                #deleteConfirmText:focus {
+                    border-color: #EF5350;
+                    outline: none;
+                    box-shadow: 0 0 0 2px rgba(239, 83, 80, 0.2);
+                }
+            </style>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div id="logoutModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1002; align-items: center; justify-content: center;">
+        <div
+            style="background: #FFFFFF; padding: 32px; border-radius: 4px; max-width: 400px; width: 90%; max-height: 90vh; overflow-y: auto;">
+            <h2
+                style="margin-bottom: 24px; font-weight: 400; color: #078cf9; display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 24px;">🚪</span>
+                Confirm Logout
+            </h2>
+            <div style="margin-bottom: 24px;">
+                <p style="color: #333333; margin-bottom: 16px; line-height: 1.6;">
+                    Are you sure you want to log out?
+                </p>
+                <div style="background: #E3F2FD; border-left: 4px solid #078cf9; padding: 12px; margin-bottom: 16px;">
+                    <p style="color: #1565C0; margin: 0; font-size: 14px; line-height: 1.6;">
+                        You will be redirected to the login page.
+                    </p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button type="button" class="btn" id="confirmLogoutBtn"
+                    style="flex: 1; background: #078cf9; color: white; border: none;">Logout</button>
+                <button type="button" class="btn btn-secondary" id="cancelLogoutBtn" style="flex: 1;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Modal -->
+    <div id="scheduleModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div
+            style="background: #FFFFFF; padding: 32px; border-radius: 4px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+            <h2 style="margin-bottom: 24px; font-weight: 400; color: #333333;">Backup Schedule</h2>
+            <form id="scheduleForm">
+                <input type="hidden" id="scheduleId">
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label class="form-label">Schedule Name</label>
+                    <input type="text" id="scheduleName" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Schedule Type</label>
+                    <select id="scheduleType" class="form-input" required>
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Backup Type</label>
+                    <select id="backupType" class="form-input" required>
+                        <option value="incremental">Incremental</option>
+                        <option value="full">Full</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Time of Day</label>
+                    <input type="time" id="timeOfDay" class="form-input" value="02:00" required>
+                </div>
+
+                <div class="form-group" id="dayOfWeekGroup" style="display: none;">
+                    <label class="form-label">Day of Week</label>
+                    <select id="dayOfWeek" class="form-input">
+                        <option value="0">Sunday</option>
+                        <option value="1">Monday</option>
+                        <option value="2">Tuesday</option>
+                        <option value="3">Wednesday</option>
+                        <option value="4">Thursday</option>
+                        <option value="5">Friday</option>
+                        <option value="6">Saturday</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="dayOfMonthGroup" style="display: none;">
+                    <label class="form-label">Day of Month</label>
+                    <input type="number" id="dayOfMonth" class="form-input" min="1" max="31" value="1">
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="isActive" checked style="width: auto; cursor: pointer;">
+                        <span style="color: #333333; font-size: 14px;">Active</span>
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 12px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save</button>
+                    <button type="button" class="btn btn-secondary" id="cancelScheduleBtn"
+                        style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        async function checkSession() {
+            try {
+                const response = await fetch('/application-backup/api/auth/check_session.php');
+                const data = await response.json();
+
+                if (!data.success) { // Check if we're embedded in index.html
+                    if (window.parent && window.parent !== window && window.parent.showLogin) {
+                        window.parent.showLogin();
+                    } else {
+                        window.location.href = '/application-backup/view/auth/login.html';
+                    }
+                    return;
+                }
+
+                document.getElementById('username').textContent = data.data.user.name || 'User';
+            } catch (error) { // Check if we're embedded in index.html
+                if (window.parent && window.parent !== window && window.parent.showLogin) {
+                    window.parent.showLogin();
+                } else {
+                    window.location.href = '/application-backup/view/auth/login.html';
+                }
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/application-backup/api/controller/get_backup_stats.php');
+                const data = await response.json();
+
+                if (data.success && data.stats) {
+                    displayStats(data.stats);
+                } else { // Show error message
+                    const tbody = document.getElementById('statsTableBody');
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="loading" style="color: #C62828;">
+                                ${data.message || 'Failed to load statistics'
+                        }
+                            </td>
+                        </tr>
+                    `;
+                    showMessage(data.message || 'Failed to load backup statistics', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                const tbody = document.getElementById('statsTableBody');
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="loading" style="color: #C62828;">
+                            Error loading statistics. Please check your connection.
+                        </td>
+                    </tr>
+                `;
+                showMessage('Error loading statistics: ' + error.message, 'error');
+            }
+        }
+
+        function displayStats(stats) {
+            const tbody = document.getElementById('statsTableBody');
+            tbody.innerHTML = '';
+
+            // Check if stats is valid
+            if (!stats || typeof stats !== 'object') {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="loading" style="color: #C62828;">
+                            No statistics available. Please run a backup first.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            let totalInspections = 0;
+            let lastBackup = null;
+            let allSynced = true;
+
+            const statsEntries = Object.entries(stats);
+
+            if (statsEntries.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="loading">
+                            No backup tables found. Please run migrations first.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            for (const [tableName, stat] of statsEntries) {
+                if (stat.error) {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${tableName}</td>
+                            <td colspan="4" style="color: #C62828;">${stat.error
+                        }</td>
+                        </tr>
+                    `;
+                    continue;
+                }
+
+                if (tableName === 'inspections') {
+                    totalInspections = stat.backup_count;
+                }
+
+                if (stat.last_synced) {
+                    const syncDate = new Date(stat.last_synced);
+                    if (!lastBackup || syncDate > new Date(lastBackup)) {
+                        lastBackup = stat.last_synced;
+                    }
+                }
+
+                if (!stat.synced) {
+                    allSynced = false;
+                }
+
+                const statusClass = stat.synced ? 'status-synced' : 'status-not-synced';
+                const statusText = stat.synced ? 'Synced' : 'Not Synced';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${tableName}</td>
+                        <td>${stat.source_count
+                    }</td>
+                        <td>${stat.backup_count
+                    }</td>
+                        <td>${stat.last_synced ? new Date(stat.last_synced).toLocaleString() : 'Never'
+                    }</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+            }
+
+            // Prepare chart data
+            const tableNames = [];
+            const sourceCounts = [];
+            const backupCounts = [];
+
+            for (const [tableName, stat] of statsEntries) {
+                if (tableName === 'inspection_media')
+                    continue;
+
+
+                if (stat.error)
+                    continue;
+
+
+
+                tableNames.push(tableName);
+                sourceCounts.push(stat.source_count || 0);
+                backupCounts.push(stat.backup_count || 0);
+            }
+
+            // Update chart
+            updateChart(tableNames, sourceCounts, backupCounts);
+
+            document.getElementById('totalInspections').textContent = totalInspections;
+            document.getElementById('lastBackup').textContent = lastBackup ? new Date(lastBackup).toLocaleString() : 'Never';
+            document.getElementById('syncStatus').textContent = allSynced ? 'All Synced' : 'Needs Sync';
+        }
+
+        // Chart instance
+        let backupChart = null;
+
+        function updateChart(tableNames, sourceCounts, backupCounts) {
+            const ctx = document.getElementById('backupChart');
+            if (!ctx)
+                return;
+
+
+
+            if (backupChart) {
+                backupChart.destroy();
+            }
+
+            backupChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: tableNames,
+                    datasets: [
+                        {
+                            label: 'Source Records',
+                            data: sourceCounts,
+                            borderColor: '#078cf9',
+                            backgroundColor: 'rgba(7, 140, 249, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }, {
+                            label: 'Backup Records',
+                            data: backupCounts,
+                            borderColor: '#4CAF50',
+                            backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15,
+                                font: {
+                                    size: 12,
+                                    weight: '400'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            titleFont: {
+                                size: 14,
+                                weight: '500'
+                            },
+                            bodyFont: {
+                                size: 12
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Table Names',
+                                font: {
+                                    size: 12,
+                                    weight: '400'
+                                }
+                            },
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45,
+                                font: {
+                                    size: 10
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Records',
+                                font: {
+                                    size: 12,
+                                    weight: '400'
+                                }
+                            },
+                            beginAtZero: true,
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    }
+                }
+            });
+        }
+
+        function showMessage(text, type = 'success') {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message message-${type} show`;
+            setTimeout(() => {
+                messageEl.classList.remove('show');
+            }, 5000);
+        }
+
+        async function backupAll() {
+            const btn = document.getElementById('backupAllBtn');
+            btn.disabled = true;
+            btn.textContent = 'Backing up...';
+
+            try {
+                const response = await fetch('/application-backup/api/controller/backup_all.php', { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) { // Count successful backups
+                    let successCount = 0;
+                    let failCount = 0;
+                    let totalTables = 0;
+
+                    if (data.results) {
+                        for (const [table, result] of Object.entries(data.results)) {
+                            totalTables++;
+                            if (result.success) {
+                                successCount++;
+                            } else {
+                                failCount++;
+                            }
+                        }
+                    }
+
+                    if (failCount === 0) {
+                        showMessage(`Backup completed successfully! All ${successCount} tables backed up.`, 'success');
+                    } else {
+                        showMessage(`Backup completed with errors. ${successCount} succeeded, ${failCount} failed.`, 'error');
+                    }
+
+                    // Refresh stats after backup
+                    setTimeout(() => {
+                        loadStats();
+                    }, 1000);
+                } else {
+                    showMessage('Backup failed: ' + (
+                        data.message || 'Unknown error'
+                    ), 'error');
+                }
+            } catch (error) {
+                showMessage('Error during backup: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Backup All Data';
+            }
+        }
+
+        async function syncUpdates() {
+            const btn = document.getElementById('syncUpdatesBtn');
+            btn.disabled = true;
+            btn.textContent = 'Syncing...';
+
+            try {
+                const response = await fetch('/application-backup/api/controller/sync_all_updates.php', { 
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        update_existing: true
+                    })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const totalUpdated = data.total_updated || 0;
+                    const totalInserted = data.total_inserted || 0;
+                    const totalUnchanged = data.total_unchanged || 0;
+                    
+                    showMessage(
+                        `Sync completed! Updated: ${totalUpdated}, New: ${totalInserted}, Unchanged: ${totalUnchanged} across ${data.tables_successful} tables.`, 
+                        'success'
+                    );
+                } else {
+                    showMessage('Sync failed: ' + (data.message || 'Unknown error'), 'error');
+                }
+
+                // Refresh stats after sync
+                setTimeout(() => {
+                    loadStats();
+                }, 1000);
+            } catch (error) {
+                showMessage('Error during sync: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔄 Sync Updates';
+            }
+        }
+
+        async function incrementalBackup() {
+            const btn = document.getElementById('incrementalBackupBtn');
+            btn.disabled = true;
+            btn.textContent = 'Syncing...';
+
+            // Backup all tables incrementally
+            const tables = [
+                'inspections',
+                'mechanical_inspections',
+                'line_grade_inspections',
+                'architectural_inspections',
+                'civil_structural_inspections',
+                'sanitary_plumbing_inspections',
+                'electrical_electronics_inspections',
+                'inspection_permits'
+            ];
+
+            let successCount = 0;
+            let failCount = 0;
+            let totalRecords = 0;
+
+            try {
+                for (const tableName of tables) {
+                    try {
+                        const response = await fetch('/application-backup/api/controller/incremental_backup.php', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(
+                                { table_name: tableName }
+                            )
+                        });
+
+                        const data = await response.json();
+
+                        if (data.success) {
+                            successCount++;
+                            totalRecords += (data.total || 0);
+                        } else {
+                            failCount++;
+                            console.error(`Failed to backup ${tableName}:`, data.message);
+                        }
+                    } catch (error) {
+                        failCount++;
+                        console.error(`Error backing up ${tableName}:`, error);
+                    }
+                }
+
+                if (failCount === 0) {
+                    showMessage(`Incremental backup completed! ${totalRecords} records synced across ${successCount} tables.`, 'success');
+                } else {
+                    showMessage(`Incremental backup completed with errors. ${successCount} succeeded, ${failCount} failed.`, 'error');
+                }
+
+                // Refresh stats after backup
+                setTimeout(() => {
+                    loadStats();
+                }, 1000);
+            } catch (error) {
+                showMessage('Error during incremental backup: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Incremental Backup';
+            }
+        }
+
+        function openDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            const confirmText = document.getElementById('deleteConfirmText');
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+
+            // Reset modal state
+            confirmText.value = '';
+            confirmBtn.disabled = true;
+            confirmBtn.style.opacity = '0.5';
+            confirmBtn.style.cursor = 'not-allowed';
+
+            // Show modal
+            modal.style.display = 'flex';
+
+            // Focus on input
+            setTimeout(() => {
+                confirmText.focus();
+            }, 100);
+
+            // Enable/disable confirm button based on input
+            confirmText.oninput = function () {
+                if (confirmText.value === 'DELETE_ALL_BACKUPS') {
+                    confirmBtn.disabled = false;
+                    confirmBtn.style.opacity = '1';
+                    confirmBtn.style.cursor = 'pointer';
+                } else {
+                    confirmBtn.disabled = true;
+                    confirmBtn.style.opacity = '0.5';
+                    confirmBtn.style.cursor = 'not-allowed';
+                }
+            };
+
+            // Allow Enter key to confirm if text matches
+            confirmText.onkeypress = function (e) {
+                if (e.key === 'Enter' && confirmText.value === 'DELETE_ALL_BACKUPS' && !confirmBtn.disabled) {
+                    e.preventDefault();
+                    confirmBtn.click();
+                }
+            };
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            modal.style.display = 'none';
+            document.getElementById('deleteConfirmText').value = '';
+        }
+
+        async function deleteAllBackups() { // Close modal first
+            closeDeleteModal();
+
+            const btn = document.getElementById('deleteAllBackupsBtn');
+            btn.disabled = true;
+            btn.textContent = 'Deleting...';
+
+            try {
+                const response = await fetch('/application-backup/api/controller/delete_all_backups.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(
+                        { confirm: 'DELETE_ALL_BACKUPS', confirm_again: true }
+                    )
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const result = data.result;
+                    showMessage(`All backups deleted successfully! ` + `${result.total_records_deleted
+                        } records, ` + `${result.total_versions_deleted
+                        } versions, ` + `${result.total_logs_deleted
+                        } logs removed.`, 'success');
+
+                    // Refresh stats after deletion
+                    setTimeout(() => {
+                        loadStats();
+                    }, 1000);
+                } else {
+                    showMessage('Delete failed: ' + (
+                        data.message || 'Unknown error'
+                    ), 'error');
+                }
+            } catch (error) {
+                showMessage('Error during deletion: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Delete All Backups';
+            }
+        }
+
+        function openLogoutModal() {
+            const modal = document.getElementById('logoutModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeLogoutModal() {
+            const modal = document.getElementById('logoutModal');
+            modal.style.display = 'none';
+        }
+
+        async function logout() {
+            // Close modal first
+            closeLogoutModal();
+            
+            try {
+                await fetch('/application-backup/api/auth/logout.php');
+                // Check if we're embedded in index.html
+                if (window.parent && window.parent !== window && window.parent.showLogin) {
+                    window.parent.showLogin();
+                } else {
+                    window.location.href = '/application-backup/index.html';
+                }
+            } catch (error) { // Check if we're embedded in index.html
+                if (window.parent && window.parent !== window && window.parent.showLogin) {
+                    window.parent.showLogin();
+                } else {
+                    window.location.href = '/application-backup/index.html';
+                }
+            }
+        }
+
+        document.getElementById('backupAllBtn').addEventListener('click', backupAll);
+        document.getElementById('incrementalBackupBtn').addEventListener('click', incrementalBackup);
+        document.getElementById('syncUpdatesBtn').addEventListener('click', syncUpdates);
+        document.getElementById('refreshStatsBtn').addEventListener('click', loadStats);
+        document.getElementById('deleteAllBackupsBtn').addEventListener('click', openDeleteModal);
+
+        // Delete modal event listeners
+        document.getElementById('confirmDeleteBtn').addEventListener('click', deleteAllBackups);
+        document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+
+        // Close modal when clicking outside
+        document.getElementById('deleteModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeDeleteModal();
+            }
+        });
+        // Logout modal event listeners
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            openLogoutModal();
+        });
+        document.getElementById('confirmLogoutBtn').addEventListener('click', logout);
+        document.getElementById('cancelLogoutBtn').addEventListener('click', closeLogoutModal);
+        
+        // Close logout modal when clicking outside
+        document.getElementById('logoutModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeLogoutModal();
+            }
+        });
+
+        // Backup Schedules Functions
+        async function loadSchedules() {
+            try {
+                const response = await fetch('/application-backup/api/controller/get_backup_schedules.php');
+                const data = await response.json();
+
+                if (data.success) { // Calculate next run for schedules that don't have it
+                    for (const schedule of data.schedules) {
+                        if (!schedule.next_run_at && schedule.is_active) { // Trigger recalculation by updating the schedule
+                            await fetch('/application-backup/api/controller/recalculate_schedules.php', { method: 'POST' });
+                            break; // Only need to call once
+                        }
+                    }
+
+                    // Reload to get updated next_run_at
+                    const reloadResponse = await fetch('/application-backup/api/controller/get_backup_schedules.php');
+                    const reloadData = await reloadResponse.json();
+                    if (reloadData.success) {
+                        displaySchedules(reloadData.schedules);
+                    } else {
+                        displaySchedules(data.schedules);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading schedules:', error);
+            }
+        }
+
+        function displaySchedules(schedules) {
+            const tbody = document.getElementById('schedulesTableBody');
+            tbody.innerHTML = '';
+
+            if (schedules.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="loading">No schedules configured</td></tr>';
+                return;
+            }
+
+            schedules.forEach(schedule => {
+                const frequency = getFrequencyText(schedule);
+                const statusClass = schedule.is_active ? 'schedule-active' : 'schedule-inactive';
+                const statusText = schedule.is_active ? 'Active' : 'Inactive';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${schedule.schedule_name
+                    }</td>
+                        <td>${schedule.backup_type === 'full' ? 'Full' : 'Incremental'
+                    }</td>
+                        <td>${frequency}</td>
+                        <td>${schedule.time_of_day
+                    }</td>
+                        <td>${schedule.last_run_at ? new Date(schedule.last_run_at).toLocaleString() : 'Never'
+                    }</td>
+                        <td>${schedule.next_run_at ? new Date(schedule.next_run_at).toLocaleString() : 'Not scheduled'
+                    }</td>
+                            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <button class="btn btn-success btn-small" onclick="runScheduleNow(${schedule.id
+                    })" title="Test Run (for testing only - automatic backups don't need this)">▶ Test</button>
+                            <button class="btn btn-secondary btn-small" onclick="editSchedule(${schedule.id
+                    })">Edit</button>
+                            <button class="btn btn-secondary btn-small" onclick="deleteSchedule(${schedule.id
+                    })" style="background: #EF5350;">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function getFrequencyText(schedule) {
+            switch (schedule.schedule_type) {
+                case 'daily':
+                    return 'Daily';
+                case 'weekly':
+                    const days = [
+                        'Sunday',
+                        'Monday',
+                        'Tuesday',
+                        'Wednesday',
+                        'Thursday',
+                        'Friday',
+                        'Saturday'
+                    ];
+                    return `Weekly (${days[schedule.day_of_week] || 'Monday'
+                        })`;
+                case 'monthly':
+                    return `Monthly (Day ${schedule.day_of_month || 1
+                        })`;
+                default:
+                    return schedule.schedule_type;
+            }
+        }
+
+        function openScheduleModal(schedule = null) {
+            const modal = document.getElementById('scheduleModal');
+            const form = document.getElementById('scheduleForm');
+
+            if (schedule) {
+                document.getElementById('scheduleId').value = schedule.id;
+                document.getElementById('scheduleName').value = schedule.schedule_name;
+                document.getElementById('scheduleType').value = schedule.schedule_type;
+                document.getElementById('backupType').value = schedule.backup_type;
+                document.getElementById('timeOfDay').value = schedule.time_of_day.substring(0, 5);
+                document.getElementById('dayOfWeek').value = schedule.day_of_week || '1';
+                document.getElementById('dayOfMonth').value = schedule.day_of_month || '1';
+                document.getElementById('isActive').checked = schedule.is_active == 1;
+            } else {
+                form.reset();
+                document.getElementById('scheduleId').value = '';
+                document.getElementById('scheduleType').value = 'daily';
+                document.getElementById('backupType').value = 'incremental';
+                document.getElementById('timeOfDay').value = '02:00';
+                document.getElementById('isActive').checked = true;
+            } updateScheduleTypeFields();
+            modal.style.display = 'flex';
+        }
+
+        function closeScheduleModal() {
+            document.getElementById('scheduleModal').style.display = 'none';
+        }
+
+        function updateScheduleTypeFields() {
+            const scheduleType = document.getElementById('scheduleType').value;
+            document.getElementById('dayOfWeekGroup').style.display = scheduleType === 'weekly' ? 'block' : 'none';
+            document.getElementById('dayOfMonthGroup').style.display = scheduleType === 'monthly' ? 'block' : 'none';
+        }
+
+        async function saveSchedule() {
+            const form = document.getElementById('scheduleForm');
+            const formData = {
+                id: document.getElementById('scheduleId').value || null,
+                schedule_name: document.getElementById('scheduleName').value,
+                schedule_type: document.getElementById('scheduleType').value,
+                backup_type: document.getElementById('backupType').value,
+                time_of_day: document.getElementById('timeOfDay').value + ':00',
+                day_of_week: document.getElementById('scheduleType').value === 'weekly' ? parseInt(document.getElementById('dayOfWeek').value) : null,
+                day_of_month: document.getElementById('scheduleType').value === 'monthly' ? parseInt(document.getElementById('dayOfMonth').value) : null,
+                is_active: document.getElementById('isActive').checked ? 1 : 0
+            };
+
+            try {
+                const response = await fetch('/application-backup/api/controller/save_backup_schedule.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    closeScheduleModal();
+                    loadSchedules();
+                } else {
+                    showMessage('Failed to save schedule: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error saving schedule: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteSchedule(id) {
+            if (!confirm('Are you sure you want to delete this schedule?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/application-backup/api/controller/delete_backup_schedule.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(
+                        { id: id }
+                    )
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Schedule deleted successfully', 'success');
+                    loadSchedules();
+                } else {
+                    showMessage('Failed to delete schedule: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting schedule: ' + error.message, 'error');
+            }
+        }
+
+        function editSchedule(id) { // Load schedule and open modal
+            fetch('/application-backup/api/controller/get_backup_schedules.php').then(r => r.json()).then(data => {
+                if (data.success) {
+                    const schedule = data.schedules.find(s => s.id == id);
+                    if (schedule) {
+                        openScheduleModal(schedule);
+                    }
+                }
+            });
+        }
+
+        async function runScheduleNow(id) {
+            if (!confirm('Run this backup schedule now?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/application-backup/api/controller/run_schedule_now.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(
+                        { schedule_id: id }
+                    )
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage(`Schedule "${data.schedule_name
+                        }" executed successfully!`, 'success');
+                    loadSchedules();
+                    // Refresh stats after backup
+                    setTimeout(() => {
+                        loadStats();
+                    }, 1000);
+                } else {
+                    showMessage('Failed to run schedule: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error running schedule: ' + error.message, 'error');
+            }
+        }
+
+        async function recalculateSchedules() {
+            try {
+                const response = await fetch('/application-backup/api/controller/recalculate_schedules.php', { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage(`Recalculated ${data.count
+                        } schedule(s)`, 'success');
+                    loadSchedules();
+                } else {
+                    showMessage('Failed to recalculate: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error recalculating schedules: ' + error.message, 'error');
+            }
+        }
+
+        // Event listeners
+        document.getElementById('addScheduleBtn').addEventListener('click', () => openScheduleModal());
+        document.getElementById('recalculateSchedulesBtn').addEventListener('click', recalculateSchedules);
+        document.getElementById('cancelScheduleBtn').addEventListener('click', closeScheduleModal);
+        document.getElementById('scheduleForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveSchedule();
+        });
+        document.getElementById('scheduleType').addEventListener('change', updateScheduleTypeFields);
+
+        // Close modal when clicking outside
+        document.getElementById('scheduleModal').addEventListener('click', (e) => {
+            if (e.target.id === 'scheduleModal') {
+                closeScheduleModal();
+            }
+        });
+
+        // Navigation between views
+        const navIcons = document.querySelectorAll('.nav-icon');
+        const contentViews = document.querySelectorAll('.content-view');
+
+        navIcons.forEach(icon => {
+            icon.addEventListener('click', function () {
+                const viewName = this.getAttribute('data-view');
+
+                // Update active state
+                navIcons.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+
+                // Hide all views first
+                contentViews.forEach(view => {
+                    view.style.display = 'none';
+                });
+                
+                // Show target view
+                const targetView = document.getElementById(viewName + 'View');
+                if (targetView) {
+                    targetView.style.display = 'block';
+
+                    // Load data if it's a table view
+                    if (viewName !== 'dashboard') {
+                        loadTableView(viewName);
+                    }
+                }
+            });
+        });
+
+        // Store original table data for filtering
+        const tableDataStore = {};
+
+        // Load table records
+        async function loadTableView(tableName) {
+            const tableMap = {
+                'inspections': {
+                    table: 'inspections_backup',
+                    id: 'inspections'
+                },
+                'mechanical': {
+                    table: 'mechanical_inspections_backup',
+                    id: 'mechanical'
+                },
+                'architectural': {
+                    table: 'architectural_inspections_backup',
+                    id: 'architectural'
+                },
+                'civil': {
+                    table: 'civil_structural_inspections_backup',
+                    id: 'civil'
+                },
+                'electrical': {
+                    table: 'electrical_electronics_inspections_backup',
+                    id: 'electrical'
+                },
+                'sanitary': {
+                    table: 'sanitary_plumbing_inspections_backup',
+                    id: 'sanitary'
+                },
+                'linegrade': {
+                    table: 'line_grade_inspections_backup',
+                    id: 'linegrade'
+                },
+                'permits': {
+                    table: 'inspection_permits_backup',
+                    id: 'permits'
+                }
+            };
+
+            const config = tableMap[tableName];
+            if (!config)
+                return;
+
+
+
+            const headRow = document.getElementById(config.id + 'TableHead');
+            const bodyRow = document.getElementById(config.id + 'TableBody');
+            const countEl = document.getElementById(config.id + 'Count');
+            const searchInput = document.getElementById(config.id + 'Search');
+
+            if (headRow)
+                headRow.innerHTML = '<th class="loading">Loading...</th>';
+
+
+            if (bodyRow)
+                bodyRow.innerHTML = '<tr><td colspan="100" class="loading">Loading...</td></tr>';
+
+
+            if (searchInput)
+                searchInput.value = '';
+
+            // Clear search
+
+            try {
+                const response = await fetch(`/application-backup/api/controller/get_table_records.php?table=${config.table
+                    }`);
+                const data = await response.json();
+
+                if (data.success && data.records) { // Store original data for filtering
+                    tableDataStore[config.id] = {
+                        records: data.records,
+                        columns: data.columns
+                    };
+
+                    // Build header
+                    if (data.columns && data.columns.length > 0 && headRow) {
+                        headRow.innerHTML = data.columns.map(col => `<th>${col}</th>`).join('');
+                    }
+
+                    // Build body
+                    if (bodyRow) {
+                        if (data.records.length > 0) {
+                            bodyRow.innerHTML = data.records.map(record => {
+                                const cells = data.columns.map(col => {
+                                    const value = record[col] !== null && record[col] !== undefined ? String(record[col]) : '';
+                                    // Truncate long values
+                                    const displayValue = value.length > 50 ? value.substring(0, 50) + '...' : value;
+                                    return `<td title="${value}">${displayValue}</td>`;
+                                }).join('');
+                                return `<tr>${cells}</tr>`;
+                            }).join('');
+                        } else {
+                            bodyRow.innerHTML = '<tr><td colspan="100" class="loading">No records found</td></tr>';
+                        }
+                    }
+
+                    // Update record count
+                    if (countEl) {
+                        countEl.textContent = `${data.records.length} record${data.records.length !== 1 ? 's' : ''}`;
+                    }
+                } else {
+                    if (bodyRow)
+                        bodyRow.innerHTML = '<tr><td colspan="100" class="loading">Error loading data</td></tr>';
+
+
+                    if (countEl)
+                        countEl.textContent = '0 records';
+
+
+                }
+            } catch (error) {
+                if (bodyRow)
+                    bodyRow.innerHTML = `<tr><td colspan="100" class="loading">Error: ${error.message
+                        } < /td></tr > `;
+
+                if (countEl)
+                    countEl.textContent = '0 records';
+
+            }
+        }
+
+        // Export table data
+        function exportTable(tableId, format) {
+            const tableData = tableDataStore[tableId];
+            if (!tableData || !tableData.records || tableData.records.length === 0) {
+                showMessage('No data to export', 'error');
+                return;
+            }
+
+            const tableName = tableId.charAt(0).toUpperCase() + tableId.slice(1);
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+            const fileName = ` $ {
+                        tableName
+                    }
+                    _$ {
+                        timestamp
+                    }
+                    `;
+
+            switch (format) {
+                case 'excel': exportToExcel(tableData, fileName);
+                    break;
+                case 'pdf': exportToPDF(tableData, fileName);
+                    break;
+                case 'word': exportToWord(tableData, fileName);
+                    break;
+                case 'txt': exportToTXT(tableData, fileName);
+                    break;
+            }
+        }
+
+        // Export to Excel (CSV format)
+        function exportToExcel(data, fileName) {
+            let csv = '';
+
+            // Add headers
+            csv += data.columns.join(',') + '\n';
+
+            // Add rows
+            data.records.forEach(record => {
+                const row = data.columns.map(col => {
+                    const value = record[col] !== null && record[col] !== undefined ? String(record[col]) : '';
+                    // Escape commas and quotes
+                    return '"' + value.replace(/"/g, '""') + '"';
+                }).join(',');
+                csv += row + '\n';
+            });
+
+            // Create blob and download
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName + '.csv';
+            link.click();
+
+            showMessage('Excel file exported successfully!', 'success');
+        }
+
+        // Export to PDF
+        function exportToPDF(data, fileName) { // Create HTML table
+            let html = '<html><head><style>table{border-collapse:collapse;width:100%;}th,td{border:1px solid #ddd;padding:8px;text-align:left;}th{background-color:#078cf9;color:white;}</style></head><body>';
+            html += '<h2>' + fileName.replace(/_/g, ' ') + '</h2>';
+            html += '<table><thead><tr>';
+
+            data.columns.forEach(col => {
+                html += '<th>' + col + '</th>';
+            });
+            html += '</tr></thead><tbody>';
+
+            data.records.forEach(record => {
+                html += '<tr>';
+                data.columns.forEach(col => {
+                    const value = record[col] !== null && record[col] !== undefined ? String(record[col]) : '';
+                    html += '<td>' + value + '</td>';
+                });
+                html += '</tr>';
+            });
+
+            html += '</tbody></table></body></html>';
+
+            // Open in new window and print to PDF
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(html);
+            printWindow.document.close();
+            printWindow.onload = function () {
+                printWindow.print();
+            };
+
+            showMessage('PDF export opened in new window. Use Print to save as PDF.', 'success');
+        }
+
+        // Export to Word
+        function exportToWord(data, fileName) {
+            let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">';
+            html += '<head><meta charset="utf-8"><title>' + fileName + '</title></head>';
+            html += '<body><h2>' + fileName.replace(/_/g, ' ') + '</h2>';
+            html += '<table border="1" style="border-collapse:collapse;width:100%;">';
+
+            // Headers
+            html += '<thead><tr>';
+            data.columns.forEach(col => {
+                html += '<th style="background-color:#078cf9;color:white;padding:8px;">' + col + '</th>';
+            });
+            html += '</tr></thead><tbody>';
+
+            // Rows
+            data.records.forEach(record => {
+                html += '<tr>';
+                data.columns.forEach(col => {
+                    const value = record[col] !== null && record[col] !== undefined ? String(record[col]) : '';
+                    html += '<td style="padding:8px;">' + value + '</td>';
+                });
+                html += '</tr>';
+            });
+
+            html += '</tbody></table></body></html>';
+
+            // Create blob and download
+            const blob = new Blob(['\ufeff' + html], { type: 'application/msword' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName + '.doc';
+            link.click();
+
+            showMessage('Word document exported successfully!', 'success');
+        }
+
+        // Export to TXT
+        function exportToTXT(data, fileName) {
+            let txt = fileName.replace(/_/g, ' ') + '\n';
+            txt += '='.repeat(80) + '\n\n';
+
+            // Headers
+            txt += data.columns.join('\t') + '\n';
+            txt += '-'.repeat(80) + '\n';
+
+            // Rows
+            data.records.forEach(record => {
+                const row = data.columns.map(col => {
+                    const value = record[col] !== null && record[col] !== undefined ? String(record[col]) : '';
+                    return value.replace(/\t/g, ' ').replace(/\n/g, ' ');
+                }).join('\t');
+                txt += row + '\n';
+            });
+
+            // Create blob and download
+            const blob = new Blob([txt], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName + '.txt';
+            link.click();
+
+            showMessage('Text file exported successfully!', 'success');
+        }
+
+        // Global search function - searches across all tables via API
+        let globalSearchTimeout = null;
+        async function performGlobalSearch(searchText) {
+            const dashboardResultsSection = document.getElementById('globalSearchResultsSection');
+            const dashboardResultsContent = document.getElementById('globalSearchResultsContent');
+            const dashboardResultsTitle = document.getElementById('globalSearchResultsTitle');
+            
+            // Check if elements exist
+            if (!dashboardResultsSection || !dashboardResultsContent || !dashboardResultsTitle) {
+                console.error('Global search elements not found');
+                return;
+            }
+            
+            // Clear previous timeout
+            if (globalSearchTimeout) {
+                clearTimeout(globalSearchTimeout);
+            }
+            
+            // Hide results if search is empty
+            if (!searchText || searchText.trim() === '') {
+                dashboardResultsSection.style.display = 'none';
+                return;
+            }
+            
+            // Debounce search - wait 500ms after user stops typing
+            globalSearchTimeout = setTimeout(async () => {
+                const searchTerm = searchText.trim();
+                
+                try {
+                    // Show loading
+                    dashboardResultsContent.innerHTML = '<div class="loading" style="padding: 40px; text-align: center;">Searching all tables...</div>';
+                    dashboardResultsSection.style.display = 'block';
+                    
+                    // Switch to dashboard view
+                    const dashboardIcon = document.querySelector('.nav-icon[data-view="dashboard"]');
+                    if (dashboardIcon) {
+                        dashboardIcon.click();
+                    }
+                    
+                    // Scroll to top
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    
+                    // Search all tables via API
+                    console.log('Searching for:', searchTerm);
+                    const response = await fetch(`/application-backup/api/controller/global_search.php?q=${encodeURIComponent(searchTerm)}&limit=50`);
+                    
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.error('API Error:', errorText);
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    console.log('Search results:', data);
+                    
+                    if (!data.success) {
+                        throw new Error(data.message || 'Search failed');
+                    }
+                    
+                    if (data.success && data.results && data.results.length > 0) {
+                        // Update title
+                        dashboardResultsTitle.textContent = `Search Results for "${searchTerm}" (${data.total_matches} matches across ${data.tables_found} table${data.tables_found !== 1 ? 's' : ''})`;
+                        
+                        // Helper function to highlight search term
+                        function highlightSearch(text, searchTerm) {
+                            if (!searchTerm || !text) return text || '';
+                            const escaped = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                            return String(text).replace(new RegExp(`(${escaped})`, 'gi'), '<mark style="background: #FFEB3B; padding: 2px 4px; border-radius: 2px;">$1</mark>');
+                        }
+                        
+                        // Group results by inspection_id
+                        const inspectionGroups = {};
+                        const standaloneResults = [];
+                        
+                        data.results.forEach(result => {
+                            if (result.table === 'inspections_backup') {
+                                // Group inspections by their ID
+                                result.records.forEach(record => {
+                                    const inspectionId = record.id;
+                                    if (!inspectionGroups[inspectionId]) {
+                                        inspectionGroups[inspectionId] = {
+                                            inspection: record,
+                                            specialized: []
+                                        };
+                                    } else {
+                                        // Merge if duplicate
+                                        inspectionGroups[inspectionId].inspection = record;
+                                    }
+                                });
+                            } else if (['mechanical_inspections_backup', 'sanitary_plumbing_inspections_backup', 
+                                      'electrical_electronics_inspections_backup', 'architectural_inspections_backup',
+                                      'civil_structural_inspections_backup', 'line_grade_inspections_backup'].includes(result.table)) {
+                                // Group specialized inspections by inspection_id
+                                result.records.forEach(record => {
+                                    const inspectionId = record.inspection_id;
+                                    if (inspectionId) {
+                                        if (!inspectionGroups[inspectionId]) {
+                                            inspectionGroups[inspectionId] = {
+                                                inspection: null,
+                                                specialized: []
+                                            };
+                                        }
+                                        inspectionGroups[inspectionId].specialized.push({
+                                            table: result.table,
+                                            table_display: result.table_display,
+                                            record: record,
+                                            columns: result.columns
+                                        });
+                                    } else {
+                                        // Standalone specialized record
+                                        standaloneResults.push(result);
+                                    }
+                                });
+                            } else {
+                                // Other tables (permits, etc.) - standalone
+                                standaloneResults.push(result);
+                            }
+                        });
+                        
+                        // Build results HTML
+                        let html = '';
+                        
+                        // Display grouped inspection results
+                        Object.keys(inspectionGroups).forEach(inspectionId => {
+                            const group = inspectionGroups[inspectionId];
+                            
+                            if (group.inspection || group.specialized.length > 0) {
+                                const inspectionIdForGroup = group.inspection ? group.inspection.id : (group.specialized.length > 0 ? group.specialized[0].record.inspection_id : inspectionId);
+                                html += `<div style="background: #FFFFFF; border: 2px solid #078cf9; border-radius: 8px; padding: 24px; margin-bottom: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" data-inspection-id="${inspectionIdForGroup}">`;
+                                
+                                // Main inspection card
+                                if (group.inspection) {
+                                    const record = group.inspection;
+                                    const transactionNo = record['transaction_no'] || 'N/A';
+                                    const owner = record['Owner/Firm/Applicant'] || 'N/A';
+                                    const businessName = record['business_name'] || 'N/A';
+                                    const status = record['inspection_status'] || 'N/A';
+                                    const startTime = record['inspection_start_time'] || 'N/A';
+                                    const endTime = record['inspection_end_time'] || null;
+                                    const latitude = record['latitude'] || null;
+                                    const longitude = record['longitude'] || null;
+                                    const recommendations = record['recommendations'] || '';
+                                    
+                                    html += `<div style="border-bottom: 3px solid #078cf9; padding-bottom: 16px; margin-bottom: 20px;">`;
+                                    html += `<div style="font-size: 18px; font-weight: 700; color: #078cf9; margin-bottom: 8px;">Main Inspection</div>`;
+                                    html += `<div style="font-size: 20px; font-weight: 600; color: #078cf9; margin-bottom: 4px;">Transaction: ${highlightSearch(transactionNo, searchTerm)}</div>`;
+                                    html += `<div style="font-size: 12px; color: #666;">ID: ${record['id'] || 'N/A'}</div>`;
+                                    html += `</div>`;
+                                    
+                                    html += `<div style="margin-bottom: 12px;">`;
+                                    html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Owner/Firm/Applicant</div>`;
+                                    html += `<div style="font-size: 14px; color: #333; font-weight: 500;">${highlightSearch(owner, searchTerm)}</div>`;
+                                    html += `</div>`;
+                                    
+                                    if (businessName && businessName !== 'N/A') {
+                                        html += `<div style="margin-bottom: 12px;">`;
+                                        html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Business Name</div>`;
+                                        html += `<div style="font-size: 14px; color: #333;">${highlightSearch(businessName, searchTerm)}</div>`;
+                                        html += `</div>`;
+                                    }
+                                    
+                                    html += `<div style="display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap;">`;
+                                    html += `<div style="flex: 1; min-width: 150px;">`;
+                                    html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Status</div>`;
+                                    html += `<div style="font-size: 13px; color: ${status === 'evaluated_compliant' ? '#4CAF50' : '#FF9800'}; font-weight: 500;">${status.replace('_', ' ').toUpperCase()}</div>`;
+                                    html += `</div>`;
+                                    html += `</div>`;
+                                    
+                                    html += `<div style="display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap;">`;
+                                    html += `<div style="flex: 1; min-width: 150px;">`;
+                                    html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Start Time</div>`;
+                                    let formattedStartTime = 'N/A';
+                                    if (startTime !== 'N/A' && startTime) {
+                                        try {
+                                            formattedStartTime = new Date(startTime).toLocaleString();
+                                        } catch(e) {
+                                            formattedStartTime = startTime;
+                                        }
+                                    }
+                                    html += `<div style="font-size: 13px; color: #333;">${formattedStartTime}</div>`;
+                                    html += `</div>`;
+                                    if (endTime) {
+                                        html += `<div style="flex: 1; min-width: 150px;">`;
+                                        html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">End Time</div>`;
+                                        let formattedEndTime = 'N/A';
+                                        try {
+                                            formattedEndTime = new Date(endTime).toLocaleString();
+                                        } catch(e) {
+                                            formattedEndTime = endTime;
+                                        }
+                                        html += `<div style="font-size: 13px; color: #333;">${formattedEndTime}</div>`;
+                                        html += `</div>`;
+                                    }
+                                    html += `</div>`;
+                                    
+                                    if (latitude && longitude) {
+                                        const addressId = `address-${record['id']}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                                        html += `<div style="margin-bottom: 12px; padding: 8px; background: #F0F0F0; border-radius: 4px;">`;
+                                        html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Location</div>`;
+                                        html += `<div class="address-placeholder" data-address-id="${addressId}" data-lat="${latitude}" data-lng="${longitude}" data-search="${searchTerm.replace(/"/g, '&quot;')}" style="font-size: 13px; color: #333;">Loading address...</div>`;
+                                        html += `<div style="font-size: 11px; color: #999; margin-top: 4px;">Coordinates: ${latitude}, ${longitude}</div>`;
+                                        html += `</div>`;
+                                    }
+                                    
+                                    if (recommendations) {
+                                        const recDisplay = recommendations.length > 150 ? recommendations.substring(0, 150) + '...' : recommendations;
+                                        html += `<div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #E0E0E0;">`;
+                                        html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Recommendations</div>`;
+                                        html += `<div style="font-size: 13px; color: #666; line-height: 1.5;">${highlightSearch(recDisplay, searchTerm)}</div>`;
+                                        html += `</div>`;
+                                    }
+                                } else {
+                                    // No main inspection record, but we have specialized records
+                                    html += `<div style="border-bottom: 3px solid #078cf9; padding-bottom: 16px; margin-bottom: 20px;">`;
+                                    html += `<div style="font-size: 18px; font-weight: 700; color: #078cf9; margin-bottom: 8px;">Inspection ID: ${inspectionId}</div>`;
+                                    html += `<div style="font-size: 12px; color: #999;">Main inspection record not found in backup</div>`;
+                                    html += `</div>`;
+                                }
+                                
+                                // Display related specialized inspections
+                                html += `<div style="margin-top: 24px; padding-top: 20px; border-top: 2px dashed #E0E0E0;">`;
+                                html += `<div style="font-size: 16px; font-weight: 600; color: #666; margin-bottom: 16px;">Related Inspection Sections${group.specialized.length > 0 ? ` (${group.specialized.length})` : ''}</div>`;
+                                html += `<div class="related-sections-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 16px;">`;
+                                
+                                if (group.specialized.length > 0) {
+                                    group.specialized.forEach(spec => {
+                                        const record = spec.record;
+                                        const inspectionId = record['inspection_id'] || 'N/A';
+                                        const remarks = record['remarks'] || '';
+                                        const assessment = record['assessment'] || '';
+                                        const deduction = record['deduction'] || null;
+                                        const status = record['status'] || 'N/A';
+                                        
+                                        html += `<div style="background: #F9F9F9; border: 1px solid #E0E0E0; border-radius: 6px; padding: 16px;">`;
+                                        html += `<div style="font-size: 14px; font-weight: 600; color: #078cf9; margin-bottom: 8px;">${spec.table_display}</div>`;
+                                        html += `<div style="font-size: 11px; color: #666; margin-bottom: 12px;">ID: ${record['id'] || 'N/A'}</div>`;
+                                        
+                                        // Status
+                                        let statusColor = '#999';
+                                        let statusText = status.replace(/_/g, ' ').toUpperCase();
+                                        if (status === 'passed') {
+                                            statusColor = '#4CAF50';
+                                        } else if (status === 'in_progress') {
+                                            statusColor = '#FF9800';
+                                        } else if (status === 'not_passed') {
+                                            statusColor = '#F44336';
+                                        }
+                                        html += `<div style="margin-bottom: 10px;">`;
+                                        html += `<div style="font-size: 11px; color: #999; margin-bottom: 4px;">Status</div>`;
+                                        html += `<div style="font-size: 12px; color: ${statusColor}; font-weight: 500;">${statusText}</div>`;
+                                        html += `</div>`;
+                                        
+                                        // Deduction
+                                        if (deduction !== null && deduction !== undefined) {
+                                            html += `<div style="margin-bottom: 10px;">`;
+                                            html += `<div style="font-size: 11px; color: #999; margin-bottom: 4px;">Deduction</div>`;
+                                            html += `<div style="font-size: 13px; color: #F44336; font-weight: 500;">₱${parseFloat(deduction).toFixed(2)}</div>`;
+                                            html += `</div>`;
+                                        }
+                                        
+                                        // Remarks
+                                        if (remarks) {
+                                            const remarksDisplay = remarks.length > 120 ? remarks.substring(0, 120) + '...' : remarks;
+                                            html += `<div style="margin-bottom: 10px;">`;
+                                            html += `<div style="font-size: 11px; color: #999; margin-bottom: 4px;">Remarks</div>`;
+                                            html += `<div style="font-size: 12px; color: #666; line-height: 1.4;">${highlightSearch(remarksDisplay, searchTerm)}</div>`;
+                                            html += `</div>`;
+                                        }
+                                        
+                                        // Assessment
+                                        if (assessment) {
+                                            const assessmentDisplay = assessment.length > 120 ? assessment.substring(0, 120) + '...' : assessment;
+                                            html += `<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #E0E0E0;">`;
+                                            html += `<div style="font-size: 11px; color: #999; margin-bottom: 4px;">Assessment</div>`;
+                                            html += `<div style="font-size: 12px; color: #666; line-height: 1.4;">${highlightSearch(assessmentDisplay, searchTerm)}</div>`;
+                                            html += `</div>`;
+                                        }
+                                        
+                                        html += `</div>`;
+                                    });
+                                } else {
+                                    // Show loading/placeholder
+                                    html += `<div style="padding: 20px; text-align: center; background: #F5F5F5; border-radius: 4px; color: #999;">`;
+                                    html += `<div style="margin-bottom: 8px;">Loading related sections...</div>`;
+                                    html += `<div style="font-size: 12px;">Fetching inspection section data...</div>`;
+                                    html += `</div>`;
+                                }
+                                
+                                html += `</div>`;
+                                html += `</div>`;
+                                
+                                html += `</div>`;
+                                
+                                // Fetch related sections if not already loaded
+                                if (group.specialized.length === 0 && group.inspection) {
+                                    setTimeout(() => {
+                                        fetchRelatedInspections(inspectionIdForGroup, searchTerm);
+                                    }, 100);
+                                }
+                            }
+                        });
+                        
+                        // Function to fetch related inspections asynchronously
+                        function fetchRelatedInspections(inspectionId, searchTerm) {
+                            const specializedTables = [
+                                { table: 'mechanical_inspections_backup', display: 'Mechanical Inspections' },
+                                { table: 'sanitary_plumbing_inspections_backup', display: 'Sanitary Plumbing Inspections' },
+                                { table: 'electrical_electronics_inspections_backup', display: 'Electrical Inspections' },
+                                { table: 'architectural_inspections_backup', display: 'Architectural Inspections' },
+                                { table: 'civil_structural_inspections_backup', display: 'Civil Structural Inspections' },
+                                { table: 'line_grade_inspections_backup', display: 'Line Grade Inspections' }
+                            ];
+                            
+                            let loadedCount = 0;
+                            const container = document.querySelector(`[data-inspection-id="${inspectionId}"] .related-sections-container`);
+                            
+                            if (!container) return;
+                            
+                            specializedTables.forEach(specTable => {
+                                fetch(`/application-backup/api/controller/get_inspection_sections.php?inspection_id=${inspectionId}&table=${specTable.table}`)
+                                    .then(res => res.json())
+                                    .then(data => {
+                                        loadedCount++;
+                                        if (data.success && data.records && data.records.length > 0) {
+                                            // Replace loading message if this is the first result
+                                            if (loadedCount === 1 && container.querySelector('div[style*="Loading related sections"]')) {
+                                                container.innerHTML = '';
+                                            }
+                                            
+                                            data.records.forEach(record => {
+                                                const sectionHtml = buildSpecializedSectionHTML(specTable.display, record, searchTerm);
+                                                container.innerHTML += sectionHtml;
+                                            });
+                                        } else if (loadedCount === specializedTables.length && container.innerHTML.includes('Loading related sections')) {
+                                            // All tables checked, no results found
+                                            container.innerHTML = '<div style="padding: 20px; text-align: center; background: #F5F5F5; border-radius: 4px; color: #999;"><div style="margin-bottom: 8px;">No related inspection sections found</div><div style="font-size: 12px;">This inspection may not have specialized section records backed up yet.</div></div>';
+                                        }
+                                    })
+                                    .catch(err => {
+                                        loadedCount++;
+                                        console.error('Error fetching related inspections:', err);
+                                        if (loadedCount === specializedTables.length && container.innerHTML.includes('Loading related sections')) {
+                                            container.innerHTML = '<div style="padding: 20px; text-align: center; background: #F5F5F5; border-radius: 4px; color: #999;"><div style="margin-bottom: 8px;">No related inspection sections found</div><div style="font-size: 12px;">This inspection may not have specialized section records backed up yet.</div></div>';
+                                        }
+                                    });
+                            });
+                        }
+                        
+                        // Helper function to build specialized section HTML
+                        function buildSpecializedSectionHTML(tableDisplay, record, searchTerm) {
+                            const remarks = record['remarks'] || '';
+                            const assessment = record['assessment'] || '';
+                            const deduction = record['deduction'] || null;
+                            const status = record['status'] || 'N/A';
+                            
+                            let html = `<div style="background: #F9F9F9; border: 1px solid #E0E0E0; border-radius: 6px; padding: 16px;">`;
+                            html += `<div style="font-size: 14px; font-weight: 600; color: #078cf9; margin-bottom: 8px;">${tableDisplay}</div>`;
+                            html += `<div style="font-size: 11px; color: #666; margin-bottom: 12px;">ID: ${record['id'] || 'N/A'}</div>`;
+                            
+                            // Status
+                            let statusColor = '#999';
+                            let statusText = status.replace(/_/g, ' ').toUpperCase();
+                            if (status === 'passed') {
+                                statusColor = '#4CAF50';
+                            } else if (status === 'in_progress') {
+                                statusColor = '#FF9800';
+                            } else if (status === 'not_passed') {
+                                statusColor = '#F44336';
+                            }
+                            html += `<div style="margin-bottom: 10px;">`;
+                            html += `<div style="font-size: 11px; color: #999; margin-bottom: 4px;">Status</div>`;
+                            html += `<div style="font-size: 12px; color: ${statusColor}; font-weight: 500;">${statusText}</div>`;
+                            html += `</div>`;
+                            
+                            // Deduction
+                            if (deduction !== null && deduction !== undefined) {
+                                html += `<div style="margin-bottom: 10px;">`;
+                                html += `<div style="font-size: 11px; color: #999; margin-bottom: 4px;">Deduction</div>`;
+                                html += `<div style="font-size: 13px; color: #F44336; font-weight: 500;">₱${parseFloat(deduction).toFixed(2)}</div>`;
+                                html += `</div>`;
+                            }
+                            
+                            // Remarks
+                            if (remarks) {
+                                const remarksDisplay = remarks.length > 120 ? remarks.substring(0, 120) + '...' : remarks;
+                                html += `<div style="margin-bottom: 10px;">`;
+                                html += `<div style="font-size: 11px; color: #999; margin-bottom: 4px;">Remarks</div>`;
+                                const escaped = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                                const highlightedRemarks = remarksDisplay.replace(new RegExp(`(${escaped})`, 'gi'), '<mark style="background: #FFEB3B; padding: 2px 4px; border-radius: 2px;">$1</mark>');
+                                html += `<div style="font-size: 12px; color: #666; line-height: 1.4;">${highlightedRemarks}</div>`;
+                                html += `</div>`;
+                            }
+                            
+                            // Assessment
+                            if (assessment) {
+                                const assessmentDisplay = assessment.length > 120 ? assessment.substring(0, 120) + '...' : assessment;
+                                html += `<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #E0E0E0;">`;
+                                html += `<div style="font-size: 11px; color: #999; margin-bottom: 4px;">Assessment</div>`;
+                                const escaped = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                                const highlightedAssessment = assessmentDisplay.replace(new RegExp(`(${escaped})`, 'gi'), '<mark style="background: #FFEB3B; padding: 2px 4px; border-radius: 2px;">$1</mark>');
+                                html += `<div style="font-size: 12px; color: #666; line-height: 1.4;">${highlightedAssessment}</div>`;
+                                html += `</div>`;
+                            }
+                            
+                            html += `</div>`;
+                            return html;
+                        }
+                        
+                        // Display standalone results (non-inspection tables or ungrouped records)
+                        standaloneResults.forEach(result => {
+                            // Map table name to view ID
+                            const tableMap = {
+                                'inspections_backup': 'inspections',
+                                'mechanical_inspections_backup': 'mechanical',
+                                'line_grade_inspections_backup': 'linegrade',
+                                'architectural_inspections_backup': 'architectural',
+                                'civil_structural_inspections_backup': 'civil',
+                                'sanitary_plumbing_inspections_backup': 'sanitary',
+                                'electrical_electronics_inspections_backup': 'electrical',
+                                'inspection_permits_backup': 'permits'
+                            };
+                            
+                            const viewId = tableMap[result.table] || result.table.replace('_backup', '');
+                            
+                            html += `<div style="background: #FFFFFF; border: 1px solid #E0E0E0; border-radius: 4px; padding: 20px; margin-bottom: 24px;">`;
+                            html += `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">`;
+                            html += `<h3 style="margin: 0; color: #078cf9; font-size: 18px; font-weight: 500;">${result.table_display}</h3>`;
+                            html += `<div style="display: flex; gap: 12px; align-items: center;">`;
+                            html += `<span style="color: #666; font-size: 14px;">${result.showing} of ${result.total_matches} result${result.total_matches !== 1 ? 's' : ''}</span>`;
+                            html += `<button class="btn btn-primary btn-small" onclick="switchToTableView('${viewId}'); document.getElementById('${viewId}Search').value='${searchTerm.replace(/'/g, "\\'")}'; filterTable('${viewId}', '${searchTerm.replace(/'/g, "\\'")}');">View All in Table</button>`;
+                            html += `</div></div>`;
+                            
+                            // Display records in card format
+                            if (result.records && result.records.length > 0) {
+                                html += `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 16px; margin-top: 16px;">`;
+                                
+                                result.records.forEach(record => {
+                                    html += `<div style="background: #F9F9F9; border: 1px solid #E0E0E0; border-radius: 8px; padding: 20px; transition: all 0.2s; cursor: pointer;" 
+                                        onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.1)'; this.style.borderColor='#078cf9';" 
+                                        onmouseout="this.style.boxShadow='none'; this.style.borderColor='#E0E0E0';"
+                                        onclick="switchToTableView('${viewId}'); document.getElementById('${viewId}Search').value='${searchTerm.replace(/'/g, "\\'")}'; filterTable('${viewId}', '${searchTerm.replace(/'/g, "\\'")}');">`;
+                                    
+                                    // Display key fields based on table type
+                                    if (result.table === 'inspections_backup') {
+                                        // Inspections specific display
+                                        const transactionNo = record['transaction_no'] || 'N/A';
+                                        const owner = record['Owner/Firm/Applicant'] || 'N/A';
+                                        const businessName = record['business_name'] || 'N/A';
+                                        const status = record['inspection_status'] || 'N/A';
+                                        const startTime = record['inspection_start_time'] || 'N/A';
+                                        const endTime = record['inspection_end_time'] || null;
+                                        const latitude = record['latitude'] || null;
+                                        const longitude = record['longitude'] || null;
+                                        const recommendations = record['recommendations'] || '';
+                                        
+                                        html += `<div style="border-bottom: 2px solid #078cf9; padding-bottom: 12px; margin-bottom: 16px;">`;
+                                        html += `<div style="font-size: 16px; font-weight: 600; color: #078cf9; margin-bottom: 4px;">Transaction: ${highlightSearch(transactionNo, searchTerm)}</div>`;
+                                        html += `<div style="font-size: 12px; color: #666;">ID: ${record['id'] || 'N/A'}</div>`;
+                                        html += `</div>`;
+                                        
+                                        html += `<div style="margin-bottom: 12px;">`;
+                                        html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Owner/Firm/Applicant</div>`;
+                                        html += `<div style="font-size: 14px; color: #333; font-weight: 500;">${highlightSearch(owner, searchTerm)}</div>`;
+                                        html += `</div>`;
+                                        
+                                        if (businessName && businessName !== 'N/A') {
+                                            html += `<div style="margin-bottom: 12px;">`;
+                                            html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Business Name</div>`;
+                                            html += `<div style="font-size: 14px; color: #333;">${highlightSearch(businessName, searchTerm)}</div>`;
+                                            html += `</div>`;
+                                        }
+                                        
+                                        html += `<div style="display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap;">`;
+                                        html += `<div style="flex: 1; min-width: 150px;">`;
+                                        html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Status</div>`;
+                                        html += `<div style="font-size: 13px; color: ${status === 'evaluated_compliant' ? '#4CAF50' : '#FF9800'}; font-weight: 500;">${status.replace('_', ' ').toUpperCase()}</div>`;
+                                        html += `</div>`;
+                                        html += `</div>`;
+                                        
+                                        html += `<div style="display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap;">`;
+                                        html += `<div style="flex: 1; min-width: 150px;">`;
+                                        html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Start Time</div>`;
+                                        let formattedStartTime = 'N/A';
+                                        if (startTime !== 'N/A' && startTime) {
+                                            try {
+                                                formattedStartTime = new Date(startTime).toLocaleString();
+                                            } catch(e) {
+                                                formattedStartTime = startTime;
+                                            }
+                                        }
+                                        html += `<div style="font-size: 13px; color: #333;">${formattedStartTime}</div>`;
+                                        html += `</div>`;
+                                        if (endTime) {
+                                            html += `<div style="flex: 1; min-width: 150px;">`;
+                                            html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">End Time</div>`;
+                                            let formattedEndTime = 'N/A';
+                                            try {
+                                                formattedEndTime = new Date(endTime).toLocaleString();
+                                            } catch(e) {
+                                                formattedEndTime = endTime;
+                                            }
+                                            html += `<div style="font-size: 13px; color: #333;">${formattedEndTime}</div>`;
+                                            html += `</div>`;
+                                        }
+                                        html += `</div>`;
+                                        
+                                        if (latitude && longitude) {
+                                            const addressId = `address-${record['id']}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                                            html += `<div style="margin-bottom: 12px; padding: 8px; background: #F0F0F0; border-radius: 4px;">`;
+                                            html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Location</div>`;
+                                            html += `<div class="address-placeholder" data-address-id="${addressId}" data-lat="${latitude}" data-lng="${longitude}" data-search="${searchTerm.replace(/"/g, '&quot;')}" style="font-size: 13px; color: #333;">Loading address...</div>`;
+                                            html += `<div style="font-size: 11px; color: #999; margin-top: 4px;">Coordinates: ${latitude}, ${longitude}</div>`;
+                                            html += `</div>`;
+                                        }
+                                        
+                                        if (recommendations) {
+                                            const recDisplay = recommendations.length > 150 ? recommendations.substring(0, 150) + '...' : recommendations;
+                                            html += `<div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #E0E0E0;">`;
+                                            html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Recommendations</div>`;
+                                            html += `<div style="font-size: 13px; color: #666; line-height: 1.5;">${highlightSearch(recDisplay, searchTerm)}</div>`;
+                                            html += `</div>`;
+                                        }
+                                        
+                                    } else if (['mechanical_inspections_backup', 'sanitary_plumbing_inspections_backup', 
+                                                'electrical_electronics_inspections_backup', 'architectural_inspections_backup',
+                                                'civil_structural_inspections_backup', 'line_grade_inspections_backup'].includes(result.table)) {
+                                        // Specialized inspection tables display
+                                        const inspectionId = record['inspection_id'] || 'N/A';
+                                        const remarks = record['remarks'] || '';
+                                        const assessment = record['assessment'] || '';
+                                        const deduction = record['deduction'] || null;
+                                        const status = record['status'] || 'N/A';
+                                        
+                                        // Get table display name
+                                        const tableNames = {
+                                            'mechanical_inspections_backup': 'Mechanical',
+                                            'sanitary_plumbing_inspections_backup': 'Sanitary & Plumbing',
+                                            'electrical_electronics_inspections_backup': 'Electrical & Electronics',
+                                            'architectural_inspections_backup': 'Architectural',
+                                            'civil_structural_inspections_backup': 'Civil & Structural',
+                                            'line_grade_inspections_backup': 'Line & Grade'
+                                        };
+                                        const inspectionType = tableNames[result.table] || 'Inspection';
+                                        
+                                        html += `<div style="border-bottom: 2px solid #078cf9; padding-bottom: 12px; margin-bottom: 16px;">`;
+                                        html += `<div style="font-size: 16px; font-weight: 600; color: #078cf9; margin-bottom: 4px;">${inspectionType} Inspection</div>`;
+                                        html += `<div style="font-size: 12px; color: #666;">ID: ${record['id'] || 'N/A'} | Inspection ID: ${inspectionId}</div>`;
+                                        html += `</div>`;
+                                        
+                                        // Status
+                                        html += `<div style="margin-bottom: 12px;">`;
+                                        html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Status</div>`;
+                                        let statusColor = '#999';
+                                        let statusText = status.replace(/_/g, ' ').toUpperCase();
+                                        if (status === 'passed') {
+                                            statusColor = '#4CAF50';
+                                        } else if (status === 'in_progress') {
+                                            statusColor = '#FF9800';
+                                        } else if (status === 'not_passed') {
+                                            statusColor = '#F44336';
+                                        }
+                                        html += `<div style="font-size: 13px; color: ${statusColor}; font-weight: 500;">${statusText}</div>`;
+                                        html += `</div>`;
+                                        
+                                        // Deduction
+                                        if (deduction !== null && deduction !== undefined) {
+                                            html += `<div style="margin-bottom: 12px;">`;
+                                            html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Deduction</div>`;
+                                            html += `<div style="font-size: 14px; color: #F44336; font-weight: 500;">₱${parseFloat(deduction).toFixed(2)}</div>`;
+                                            html += `</div>`;
+                                        }
+                                        
+                                        // Remarks
+                                        if (remarks) {
+                                            const remarksDisplay = remarks.length > 200 ? remarks.substring(0, 200) + '...' : remarks;
+                                            html += `<div style="margin-bottom: 12px;">`;
+                                            html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Remarks</div>`;
+                                            html += `<div style="font-size: 13px; color: #666; line-height: 1.5;">${highlightSearch(remarksDisplay, searchTerm)}</div>`;
+                                            html += `</div>`;
+                                        }
+                                        
+                                        // Assessment
+                                        if (assessment) {
+                                            const assessmentDisplay = assessment.length > 200 ? assessment.substring(0, 200) + '...' : assessment;
+                                            html += `<div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #E0E0E0;">`;
+                                            html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">Assessment</div>`;
+                                            html += `<div style="font-size: 13px; color: #666; line-height: 1.5;">${highlightSearch(assessmentDisplay, searchTerm)}</div>`;
+                                            html += `</div>`;
+                                        }
+                                        
+                                    } else {
+                                        // Generic display for other tables
+                                        html += `<div style="border-bottom: 2px solid #078cf9; padding-bottom: 12px; margin-bottom: 16px;">`;
+                                        html += `<div style="font-size: 16px; font-weight: 600; color: #078cf9;">Record ID: ${record['id'] || 'N/A'}</div>`;
+                                        html += `</div>`;
+                                        
+                                        // Show first 5-6 important fields
+                                        const importantFields = result.columns.slice(0, 6);
+                                        importantFields.forEach(col => {
+                                            if (col !== 'id') {
+                                                const value = record[col] !== null && record[col] !== undefined ? String(record[col]) : '';
+                                                if (value) {
+                                                    const displayValue = value.length > 100 ? value.substring(0, 100) + '...' : value;
+                                                    html += `<div style="margin-bottom: 10px;">`;
+                                                    html += `<div style="font-size: 12px; color: #999; margin-bottom: 4px;">${col.replace(/_/g, ' ')}</div>`;
+                                                    html += `<div style="font-size: 13px; color: #333;">${highlightSearch(displayValue, searchTerm)}</div>`;
+                                                    html += `</div>`;
+                                                }
+                                            }
+                                        });
+                                    }
+                                    
+                                    html += `</div>`;
+                                });
+                                
+                                html += `</div>`;
+                                
+                                if (result.total_matches > result.showing) {
+                                    html += `<div style="margin-top: 16px; text-align: center; padding: 16px; background: #F5F5F5; border-radius: 4px;">`;
+                                    html += `<span style="color: #666; font-size: 14px; margin-right: 12px;">Showing ${result.showing} of ${result.total_matches} results.</span>`;
+                                    html += `<button class="btn btn-primary btn-small" onclick="switchToTableView('${viewId}'); document.getElementById('${viewId}Search').value='${searchTerm.replace(/'/g, "\\'")}'; filterTable('${viewId}', '${searchTerm.replace(/'/g, "\\'")}');">View All Results</button>`;
+                                    html += `</div>`;
+                                }
+                            }
+                            
+                            html += `</div>`;
+                        });
+                        
+                        dashboardResultsContent.innerHTML = html;
+                        
+                        // Fetch addresses for all location placeholders
+                        const addressPlaceholders = dashboardResultsContent.querySelectorAll('.address-placeholder');
+                        addressPlaceholders.forEach(placeholder => {
+                            const lat = parseFloat(placeholder.getAttribute('data-lat'));
+                            const lng = parseFloat(placeholder.getAttribute('data-lng'));
+                            const searchTerm = placeholder.getAttribute('data-search');
+                            
+                            if (lat && lng) {
+                                fetch(`/application-backup/api/controller/reverse_geocode.php?lat=${lat}&lng=${lng}`)
+                                    .then(res => res.json())
+                                    .then(data => {
+                                        if (data.success && data.address) {
+                                            // Highlight search term if present
+                                            let addressText = data.address;
+                                            if (searchTerm) {
+                                                const escaped = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                                                addressText = data.address.replace(new RegExp(`(${escaped})`, 'gi'), '<mark style="background: #FFEB3B; padding: 2px 4px; border-radius: 2px;">$1</mark>');
+                                            }
+                                            placeholder.innerHTML = addressText;
+                                        } else {
+                                            placeholder.textContent = 'Address not available';
+                                            placeholder.style.color = '#999';
+                                        }
+                                    })
+                                    .catch(err => {
+                                        placeholder.textContent = 'Address not available';
+                                        placeholder.style.color = '#999';
+                                    });
+                            }
+                        });
+                    } else {
+                        dashboardResultsTitle.textContent = `Search Results for "${searchTerm}"`;
+                        dashboardResultsContent.innerHTML = '<div style="padding: 40px; text-align: center; color: #999;"><p>No results found</p><p style="font-size: 12px; margin-top: 8px;">Try a different search term</p></div>';
+                    }
+                } catch (error) {
+                    console.error('Global search error:', error);
+                    dashboardResultsTitle.textContent = `Search Results`;
+                    dashboardResultsContent.innerHTML = `<div style="padding: 40px; text-align: center; color: #EF5350;"><p>Error performing search: ${error.message}</p><p style="font-size: 12px; margin-top: 8px;">Check browser console for details</p></div>`;
+                }
+            }, 500);
+        }
+        
+        function clearGlobalSearch() {
+            document.getElementById('globalSearch').value = '';
+            document.getElementById('globalSearchResultsSection').style.display = 'none';
+        }
+        
+        // Function to switch to a table view
+        function switchToTableView(tableId) {
+            // Find the nav icon for this table
+            const navIcon = document.querySelector(`.nav-icon[data-view="${tableId}"]`);
+            if (navIcon) {
+                navIcon.click();
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+        
+        // Make functions globally accessible (after they're defined)
+        window.performGlobalSearch = performGlobalSearch;
+        window.clearGlobalSearch = clearGlobalSearch;
+        window.switchToTableView = switchToTableView;
+        
+
+        // Filter table rows based on search input
+        function filterTable(tableId, searchText) {
+            const tableData = tableDataStore[tableId];
+            if (!tableData)
+                return;
+
+
+            const bodyRow = document.getElementById(tableId + 'TableBody');
+            const countEl = document.getElementById(tableId + 'Count');
+
+            if (!bodyRow || !tableData.records)
+                return;
+
+
+            const searchLower = searchText.toLowerCase().trim();
+
+            if (searchLower === '') { // Show all records
+                bodyRow.innerHTML = tableData.records.map(record => {
+                    const cells = tableData.columns.map(col => {
+                        const value = record[col] !== null && record[col] !== undefined ? String(record[col]) : '';
+                        const displayValue = value.length > 50 ? value.substring(0, 50) + '...' : value;
+                        return `<td title="${value}">${displayValue}</td>`;
+                    }).join('');
+                    return `<tr>${cells}</tr>`;
+                }).join('');
+
+                if (countEl) {
+                    countEl.textContent = `${tableData.records.length} record${tableData.records.length !== 1 ? 's' : ''}`;
+                }
+            } else { // Filter records
+                const filteredRecords = tableData.records.filter(record => { // Check if search text matches any column value
+                    return tableData.columns.some(col => {
+                        const value = record[col] !== null && record[col] !== undefined ? String(record[col]).toLowerCase() : '';
+                        return value.includes(searchLower);
+                    });
+                });
+
+                // Display filtered records
+                if (filteredRecords.length > 0) {
+                    bodyRow.innerHTML = filteredRecords.map(record => {
+                        const cells = tableData.columns.map(col => {
+                            const value = record[col] !== null && record[col] !== undefined ? String(record[col]) : '';
+                            const displayValue = value.length > 50 ? value.substring(0, 50) + '...' : value;
+                            // Highlight matching text
+                            const highlightedValue = searchLower ? displayValue.replace(new RegExp(`(${searchText})`, 'gi'), '<mark>$1</mark>') : displayValue;
+                            return `<td title="${value}">${highlightedValue}</td>`;
+                        }).join('');
+                        return `<tr>${cells}</tr>`;
+                    }).join('');
+                } else {
+                    bodyRow.innerHTML = '<tr><td colspan="100" class="loading">No records match your search</td></tr>';
+                }
+
+                if (countEl) {
+                    countEl.textContent = `${filteredRecords.length} of ${tableData.records.length} record${filteredRecords.length !== 1 ? 's' : ''}`;
+                }
+            }
+        }
+
+        // Update current time display
+        function updateCurrentTime() {
+            const now = new Date();
+            // Convert to Philippines time (UTC+8)
+            const phTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Manila" }));
+            const timeString = phTime.toLocaleString('en-US', {
+                timeZone: 'Asia/Manila',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+            document.getElementById('currentTime').textContent = timeString;
+            if (document.getElementById('sidebarCurrentTime')) {
+                document.getElementById('sidebarCurrentTime').textContent = phTime.toLocaleString('en-US', {
+                    timeZone: 'Asia/Manila',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+            }
+        }
+
+        // Auto-run schedules when time matches
+        async function checkAndRunSchedules() {
+            try { // Use the auto-check endpoint which handles time matching
+                const response = await fetch('/application-backup/api/controller/auto_check_schedules.php');
+                const data = await response.json();
+
+                if (data.success && data.executed > 0) {
+                    console.log(` Auto - executed $ {
+                    data.executed
+            }
+            schedule(s)`);
+                    // Refresh schedules and stats after auto-run
+                    setTimeout(() => {
+                        loadSchedules();
+                        loadStats();
+                    }, 2000);
+                }
+            } catch (error) { // Silently fail - don't show errors for background checks
+                console.log('Schedule check:', error.message);
+            }
+        }
+
+        checkSession();
+        loadStats();
+        loadSchedules();
+        updateCurrentTime();
+
+        // Update time every second
+        setInterval(updateCurrentTime, 1000);
+
+        // Check for due schedules every 30 seconds (more frequent for better accuracy)
+        setInterval(checkAndRunSchedules, 30000);
+        // Check every 30 seconds
+
+        // Also check immediately
+        checkAndRunSchedules();
+
+        // Show status message
+        console.log('Auto-backup checker is running. Schedules will run automatically when time matches.');
+
+        // Refresh stats every 30 seconds
+        setInterval(loadStats, 30000);
+
+        // Refresh schedules every 5 minutes to get updated times
+        setInterval(loadSchedules, 300000);
+    </script>
+
+
+
+</body>
+</html>
+

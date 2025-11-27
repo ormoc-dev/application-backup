@@ -1,0 +1,27 @@
+========================================
+SETUP: Linux/Unix Crontab
+========================================
+
+To set up automatic backups on Linux/Unix:
+
+1. Open terminal
+
+2. Edit crontab:
+   crontab -e
+
+3. Add this line to run every hour:
+   0 * * * * cd /path/to/application-backup && php api/controller/run_scheduled_backups.php >> /path/to/application-backup/cron/backup.log 2>&1
+
+   Or run every 15 minutes (more frequent checks):
+   */15 * * * * cd /path/to/application-backup && php api/controller/run_scheduled_backups.php >> /path/to/application-backup/cron/backup.log 2>&1
+
+4. Save and exit (Ctrl+X, then Y, then Enter for nano)
+
+5. Verify it was added:
+   crontab -l
+
+The backup system will now automatically check for scheduled backups.
+
+To test manually:
+php /path/to/application-backup/api/controller/run_scheduled_backups.php
+
