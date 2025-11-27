@@ -51,30 +51,95 @@ The system uses a separate database (`obo_systemad_db`) that mirrors the OBO-LGU
 
 ## 🔧 Installation
 
-### 1. Database Setup
+### 1. Local Development Setup (XAMPP)
+
+#### Auto-Start XAMPP Services on Windows
+
+To automatically start Apache and MySQL when your PC boots:
+
+**Method 1: Enable Windows Services (Recommended & Most Stable)**
+
+This makes Apache and MySQL start automatically on boot even if XAMPP Control Panel is closed.
+
+**Steps:**
+
+1. Open XAMPP Control Panel
+2. Click the red **X** under **Svc** for:
+   - Apache
+   - MySQL
+   
+   Example: `Apache | Svc [ ] → checked` and `MySQL | Svc [ ] → checked`
+
+3. Windows will create services:
+   - Apache2.4
+   - MySQL
+
+4. Open Services (Win + R → type `services.msc`)
+5. Find and configure:
+   - **Apache2.4** → Right-click → Properties → Startup type: **Automatic**
+   - **MySQL** → Right-click → Properties → Startup type: **Automatic**
+
+Now every time you turn on your PC:
+- ✔ Apache starts automatically
+- ✔ MySQL starts automatically
+
+#### Setup MySQL User and Password
+
+**Step 1: Configure phpMyAdmin**
+
+Edit `C:\xampp\phpMyAdmin\config.inc.php` and update:
+
+```php
+$cfg['Servers'][$i]['auth_type'] = 'cookie';
+$cfg['Servers'][$i]['user'] = 'OBO';
+$cfg['Servers'][$i]['password'] = 'TWGCITYADMIN';
+$cfg['Servers'][$i]['AllowNoPassword'] = false;
+```
+
+**Step 2: Create MySQL User (if needed)**
+
+If you receive an error after changing the config, create the MySQL user manually:
+
+1. Start MySQL service
+2. Open Command Prompt (CMD)
+3. Run:
+   ```bash
+   C:\xampp\mysql\bin\mysql.exe -u root
+   ```
+
+4. Inside MySQL, execute:
+   ```sql
+   CREATE USER 'OBO'@'localhost' IDENTIFIED BY 'TWGCITYADMIN';
+   GRANT ALL PRIVILEGES ON *.* TO 'OBO'@'localhost' WITH GRANT OPTION;
+   FLUSH PRIVILEGES;
+   ```
+
+5. Keep your `config.inc.php` settings as shown in Step 1
+
+### 2. Database Setup
 
 1. Create a MySQL database named `obo_systemad_db`:
-```sql
-CREATE DATABASE obo_systemad_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
+   ```sql
+   CREATE DATABASE obo_systemad_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
 
 2. Update database configuration in `config/env.php`:
-```php
-return [
-    'DB_HOST' => 'localhost',
-    'DB_USERNAME' => 'root',
-    'DB_PASSWORD' => '',
-    'DB_NAME' => 'obo_systemad_db',
-    
-    // OBO-LGU Source Database Configuration
-    'SOURCE_DB_HOST' => 'localhost',
-    'SOURCE_DB_USERNAME' => 'root',
-    'SOURCE_DB_PASSWORD' => '',
-    'SOURCE_DB_NAME' => 'obo_db', // OBO-LGU database
-];
-```
+   ```php
+   return [
+       'DB_HOST' => 'localhost',
+       'DB_USERNAME' => 'root',
+       'DB_PASSWORD' => '',
+       'DB_NAME' => 'obo_systemad_db',
+       
+       // OBO-LGU Source Database Configuration
+       'SOURCE_DB_HOST' => 'localhost',
+       'SOURCE_DB_USERNAME' => 'root',
+       'SOURCE_DB_PASSWORD' => '',
+       'SOURCE_DB_NAME' => 'obo_db', // OBO-LGU database
+   ];
+   ```
 
-### 2. Run Database Migrations
+### 3. Run Database Migrations
 
 ```bash
 # Navigate to the project directory
@@ -87,7 +152,7 @@ cd /path/to/application-backup
 php database/migrate.php
 ```
 
-### 3. Access the Application
+### 4. Access the Application
 
 - Open your web browser
 - Navigate to: `http://localhost/application-backup`
@@ -189,14 +254,6 @@ application-backup/
    - Tracks backup and sync timestamps
    - Preserves data integrity
 
-## 🛡️ Security
-
-- Session-based authentication
-- Role-based access control
-- SQL injection prevention with prepared statements
-- Input sanitization
-- Secure session management
-
 ## 📝 Usage
 
 ### Performing a Full Backup
@@ -219,6 +276,14 @@ application-backup/
 - View backup status for each table
 - Check last sync times
 - Monitor synchronization status
+
+## 🛡️ Security
+
+- Session-based authentication
+- Role-based access control
+- SQL injection prevention with prepared statements
+- Input sanitization
+- Secure session management
 
 ## 🐛 Troubleshooting
 
@@ -252,4 +317,3 @@ This project is developed for Local Government Units and is intended for public 
 ---
 
 **Note**: This system is designed specifically as a backup solution for OBO-LGU. Ensure regular backups are performed to maintain data redundancy and disaster recovery capabilities.
-
